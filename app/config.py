@@ -1,4 +1,3 @@
-# app/config.py
 # Central configuration using Pydantic Settings.
 # If any required variable is missing, the app refuses to start
 # with a clear error message. This is intentional.
