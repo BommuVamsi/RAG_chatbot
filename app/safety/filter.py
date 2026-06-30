@@ -43,6 +43,7 @@ PII_PATTERNS = [
     (re.compile(r'\b\d{4}[\s\-]?\d{4}[\s\-]?\d{4}\b'),    "aadhaar"),
     (re.compile(r'\b\d{13,16}\b'),                           "card_number"),
     (re.compile(r'[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}'), "email"),
+    (re.compile(r'(\d[ -]*){13,16}'),                    "payment_card"),  # Visa/MC/Amex/RuPay
 ]
 
 # Structural attacks — these patterns indicate encoding or injection attempts
