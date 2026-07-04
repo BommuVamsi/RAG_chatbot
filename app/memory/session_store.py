@@ -10,3 +10,19 @@ import json
 import logging
 from app.config import settings
 
+logger = logging.getLogger(__name__)
+_redis = None
+
+async def _get_redis():
+    global _redis
+    if _redis is None:
+        try:
+            from upstash_redis.asyncio import Redis
+            _redis = Redis(
+                url=settings.UPSTASH_REDIS_REST_URL,
+                token=settings.UPSTASH_REDIS_REST_TOKEN,
+            )
+        except Exception as e:
+            logger.warning("session.redis_init_failed", extra={"error": str(e)})
+    return _redis
+
