@@ -26,3 +26,18 @@ async def _get_redis():
             logger.warning("session.redis_init_failed", extra={"error": str(e)})
     return _redis
 
+async def get_history(session_id: str) -> list[dict]:
+    redis = await _get_redis()
+    if not redis:
+        return []   # stateless — no history available
+
+    try:
+        data = await redis.get(f"session:{session_id}")
+        if data:
+            await redis.expire(f"session:{session_id}", settings.SESSION_TTL_SECONDS)
+            return json.loads(data)
+        return []
+    except Exception as e:
+        logger.warning("session.get_failed", extra={"error": str(e)})
+        return []
+
