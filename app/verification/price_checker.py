@@ -14,13 +14,14 @@
 
 import re
 import logging
-from sqlalchemy import select, text
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.database.models import ProductVariant
 
 logger = logging.getLogger(__name__)
 
 PRICE_PATTERN = re.compile(r'(?:Rs\.?|₹)\s*(\d+(?:\.\d{1,2})?)', re.IGNORECASE)
+
 
 async def verify_prices(response_text: str, db: AsyncSession) -> tuple[bool, str]:
     """
