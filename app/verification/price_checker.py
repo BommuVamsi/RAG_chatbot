@@ -55,7 +55,6 @@ async def verify_prices(response_text: str, db: AsyncSession) -> tuple[bool, str
     for price_str in price_mentions:
         price = float(price_str)
         # Exact match required — no ±10% tolerance
-        # WHY: ±10% would allow Rs.240 to pass when correct price is Rs.220
         if price not in all_prices:
             logger.warning("price_check.failed", extra={
                 "mentioned_price": price,
