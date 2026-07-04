@@ -1,17 +1,16 @@
 # Verifies that any price mentioned in the LLM response
 # actually exists in the Neon database for the correct product.
-#
+
 # WHY THIS MATTERS:
 #   The LLM might say "Mango pickle 500g costs Rs.240"
 #   but the actual price in Neon is Rs.220.
 #   This can happen if the Pinecone index is slightly stale
 #   or if the LLM paraphrases imprecisely.
 #   This check catches and blocks such responses BEFORE they reach the user.
-#
+
 # DESIGN DECISION:
 #   If verification FAILS → do not send the response.
 #   Instead return the WhatsApp redirect message.
-#   This is the safest choice. Wrong price = customer trust destroyed.
 
 import re
 import logging
