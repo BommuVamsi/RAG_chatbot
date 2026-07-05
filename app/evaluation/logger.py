@@ -8,6 +8,7 @@ from app.database.models import ChatInteraction
 
 logger = logging.getLogger(__name__)
 
+
 async def log_interaction(
     session_id:         str,
     question:           str,
