@@ -31,13 +31,11 @@ async def _get_redis():
 async def get_history(session_id: str) -> list[dict]:
     redis = await _get_redis()
     if not redis:
-        return []   # stateless — no history available
-
+        return []   # stateless - no history available
     try:
         data = await redis.get(f"session:{session_id}")
         if data:
-            await redis.expire(f"session:{session_id}", settings.SESSION_TTL_SECONDS)
-            return json.loads(data)
+            return json.loads(data) 
         return []
     except Exception as e:
         logger.warning("session.get_failed", extra={"error": str(e)})
@@ -47,6 +45,7 @@ async def get_history(session_id: str) -> list[dict]:
 async def add_messages(session_id: str, user_msg: str, assistant_msg: str) -> None:
     redis = await _get_redis()
     if not redis:
+        logger.warning("session.no_redis_connection")
         return   # stateless — silently skip
 
     try:
@@ -55,7 +54,7 @@ async def add_messages(session_id: str, user_msg: str, assistant_msg: str) -> No
             {"role": "user",      "content": user_msg},
             {"role": "assistant", "content": assistant_msg},
         ])
-        # Keep only last MAX_SESSION_MESSAGES
+        # To keep only last MAX_SESSION_MESSAGES
         history = history[-settings.MAX_SESSION_MESSAGES:]
         await redis.setex(
             f"session:{session_id}",
