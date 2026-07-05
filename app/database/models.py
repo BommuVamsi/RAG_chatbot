@@ -49,13 +49,13 @@ class ChatInteraction(Base):
     id:                 Mapped[int]       = mapped_column(Integer, primary_key=True,autoincrement=True)
     session_id:         Mapped[str]       = mapped_column(String(100), nullable=False)
     question:           Mapped[str]       = mapped_column(Text, nullable=False)
-    answer:             Mapped[str]       = mapped_column(Text, nullable=False)
-    outcome:            Mapped[str]       = mapped_column(String(20), nullable=False)
-    retrieval_score:    Mapped[float|None] = mapped_column(Numeric(5, 3))
-    retrieved_doc_ids:  Mapped[list[str]|None] = mapped_column(ARRAY(Text))
-    latency_ms:         Mapped[int|None]  = mapped_column(Integer)
-    price_check_passed: Mapped[bool|None] = mapped_column(Boolean)
-    feedback:           Mapped[str|None]  = mapped_column(String(10))
+    answer:             Mapped[str]       = mapped_column(Text, nullable=False)  
+    outcome:            Mapped[str]       = mapped_column(String(20), nullable=False) # 'answered' | 'abstained' | 'unavailable' | 'blocked'
+    retrieval_score:    Mapped[float|None] = mapped_column(Numeric(5, 3))  # 0.0 to 1.0  (highest Pinecone similarity score)
+    retrieved_doc_ids:  Mapped[list[str]|None] = mapped_column(ARRAY(Text))  # which Pinecone doc IDs were used
+    latency_ms:         Mapped[int|None]  = mapped_column(Integer) # time from request start to response end
+    price_check_passed: Mapped[bool|None] = mapped_column(Boolean) # whether the price/stock was verified against Neon DB before sending the answer
+    feedback:           Mapped[str|None]  = mapped_column(String(10)) # 'positive' | 'negative' | NULL
     created_at:         Mapped[datetime]  = mapped_column(DateTime(timezone=True),server_default=func.now())
 
 
