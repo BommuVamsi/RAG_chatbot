@@ -13,6 +13,7 @@ from app.config import settings
 logger = logging.getLogger(__name__)
 _redis = None
 
+
 async def _get_redis():
     global _redis
     if _redis is None:
@@ -25,6 +26,7 @@ async def _get_redis():
         except Exception as e:
             logger.warning("session.redis_init_failed", extra={"error": str(e)})
     return _redis
+
 
 async def get_history(session_id: str) -> list[dict]:
     redis = await _get_redis()
@@ -41,9 +43,8 @@ async def get_history(session_id: str) -> list[dict]:
         logger.warning("session.get_failed", extra={"error": str(e)})
         return []
 
-async def add_messages(
-    session_id: str, user_msg: str, assistant_msg: str
-) -> None:
+
+async def add_messages(session_id: str, user_msg: str, assistant_msg: str) -> None:
     redis = await _get_redis()
     if not redis:
         return   # stateless — silently skip
