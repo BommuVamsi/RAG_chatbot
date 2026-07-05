@@ -15,6 +15,7 @@ async def log_interaction(
     answer:             str,
     outcome:            str,
     retrieval_score:    float | None,
+    retrieved_doc_ids:  list[str] | None,
     latency_ms:         int | None,
     price_check_passed: bool | None,
     db:                 AsyncSession,
@@ -30,6 +31,7 @@ async def log_interaction(
             answer=answer[:5000],
             outcome=outcome,
             retrieval_score=retrieval_score,
+            retrieved_doc_ids=retrieved_doc_ids,
             latency_ms=latency_ms,
             price_check_passed=price_check_passed,
         )
@@ -39,12 +41,17 @@ async def log_interaction(
         return row.id
     except Exception as e:
         logger.error("evaluation.log_failed", extra={"error": str(e)})
-        await db.rollback()
+        try:
+            await db.rollback()
+        except Exception:
+            pass   # rollback itself can fail if connection is dead
         return None
 
-async def record_feedback(
-    interaction_id: int, is_positive: bool, db: AsyncSession
-) -> None:
+
+async def record_feedback(interaction_id: int, is_positive: bool, db: AsyncSession) -> None:
+    """
+    Record feedback on a previous interaction.
+    """
     try:
         row = await db.get(ChatInteraction, interaction_id)
         if row:
