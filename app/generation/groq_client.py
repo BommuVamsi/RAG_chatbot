@@ -8,11 +8,13 @@ from app.config import settings
 logger = logging.getLogger(__name__)
 _client: AsyncGroq | None = None
 
+
 def get_client() -> AsyncGroq:
     global _client
     if _client is None:
         _client = AsyncGroq(api_key=settings.GROQ_API_KEY)
     return _client
+
 
 async def generate(messages: list[dict]) -> str | None:
     """
