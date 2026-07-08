@@ -1,0 +1,64 @@
+# Deep health check — tells you exactly which service is failing.
+
+import time
+import logging
+from fastapi import APIRouter
+from app.retrieval.embedder import _model
+
+router = APIRouter()
+logger = logging.getLogger(__name__)
+
+@router.get("/health")
+async def health():
+    checks = {}
+
+    # Pinecone
+    try:
+        from app.retrieval.pinecone_store import get_index
+        start = time.time()
+        get_index().describe_index_stats()
+        checks["pinecone"] = {"status": "ok", "ms": int((time.time()-start)*1000)}
+    except Exception as e:
+        checks["pinecone"] = {"status": "error", "error": str(e)}
+
+    # Groq
+    try:
+        from groq import AsyncGroq
+        from app.config import settings
+        start = time.time()
+        client = AsyncGroq(api_key=settings.GROQ_API_KEY)
+        await client.chat.completions.create(
+            model=settings.GROQ_MODEL,
+            messages=[{"role": "user", "content": "hi"}],
+            max_tokens=3, timeout=5
+        )
+        checks["groq"] = {"status": "ok", "ms": int((time.time()-start)*1000)}
+    except Exception as e:
+        checks["groq"] = {"status": "error", "error": str(e)}
+
+    # Neon DB
+    try:
+        from app.database.session import AsyncSessionLocal
+        from sqlalchemy import text
+        start = time.time()
+        async with AsyncSessionLocal() as s:
+            await s.execute(text("SELECT 1"))
+        checks["database"] = {"status": "ok", "ms": int((time.time()-start)*1000)}
+    except Exception as e:
+        checks["database"] = {"status": "error", "error": str(e)}
+
+    # Embedding model
+    checks["embedder"] = {
+        "status": "ok" if _model is not None else "not_loaded"
+    }
+
+    overall = all(v.get("status") == "ok" for v in checks.values())
+    return {
+        "status":   "healthy" if overall else "degraded",
+        "services": checks,
+    }
+
+@router.get("/health/live")
+async def liveness():
+    """Process is alive. Used by Render to know the app started."""
+    return {"status": "alive"}
