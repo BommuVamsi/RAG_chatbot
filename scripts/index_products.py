@@ -75,3 +75,130 @@ def save_hashes(hashes: dict[str, str]) -> None:
         json.dump(hashes, f, indent=2)
 
 
+# ── Document builders ──────────────────────────────────────────────────────
+
+def build_variant_doc(product: Product, variant: ProductVariant) -> dict:
+    """
+    One document per product variant (each weight/price combo).
+    WHY per variant: If user asks "is mango pickle 500g in stock?",
+    we want to retrieve the specific 500g document, not the full product.
+    Granular chunks = more precise retrieval.
+    """
+    stock_text = "in stock" if variant.in_stock else "OUT OF STOCK — not available"
+
+    text_content = (
+        f"Product: {product.name}\n"
+        f"Category: {product.category}\n"
+        f"Type: {'Vegetarian' if product.is_veg else 'Non-Vegetarian'}\n"
+        f"Size: {variant.weight_grams}g\n"
+        f"Price: Rs.{variant.price}\n"
+        f"Availability: {stock_text}\n"
+        f"Description: {product.description or ''}\n"
+        f"Ingredients: {product.ingredients or ''}\n"
+        f"Shelf life: {product.shelf_life or ''}\n"
+        f"Storage: {product.storage or ''}"
+    ).strip()
+
+    return {
+        "id":       f"product_{product.id}_{variant.weight_grams}g",
+        "text":     text_content,
+        "metadata": {
+            "type":         "product_variant",
+            "product_id":   product.id,
+            "product_name": product.name,
+            "category":     product.category or "",
+            "is_veg":       product.is_veg,
+            "weight_grams": variant.weight_grams,
+            "price":        float(variant.price),
+            "in_stock":     variant.in_stock,
+        },
+    }
+
+
+def build_overview_doc(product: Product, variants: list[ProductVariant]) -> dict:
+    """
+    One overview document per product (all variants summarised).
+    WHY: Some questions ("what sizes does mango pickle come in?") need
+    a view across all variants, not just one.
+    """
+    all_variants = ", ".join(
+        f"{v.weight_grams}g at Rs.{v.price} "
+        f"({'in stock' if v.in_stock else 'OUT OF STOCK'})"
+        for v in sorted(variants, key=lambda v: v.weight_grams)
+    )
+
+    text_content = (
+        f"Product overview: {product.name}\n"
+        f"Category: {product.category}\n"
+        f"Type: {'Vegetarian' if product.is_veg else 'Non-Vegetarian'}\n"
+        f"Available sizes: {all_variants}\n"
+        f"Description: {product.description or ''}"
+    ).strip()
+
+    return {
+        "id":       f"overview_{product.id}",
+        "text":     text_content,
+        "metadata": {
+            "type":         "product_overview",
+            "product_id":   product.id,
+            "product_name": product.name,
+            "category":     product.category or "",
+            "is_veg":       product.is_veg,
+        },
+    }
+
+
+def build_faq_docs() -> list[dict]:
+    """
+    Load FAQs from data/faqs.json.
+    Falls back to empty list if file does not exist.
+    """
+    faq_file = os.path.join(
+        os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+        "data", "faqs.json"
+    )
+    if not os.path.exists(faq_file):
+        print("  data/faqs.json not found — skipping FAQs")
+        return []
+
+    with open(faq_file) as f:
+        faqs = json.load(f)
+
+    docs = []
+    for i, faq in enumerate(faqs):
+        text_content = f"Question: {faq['question']}\nAnswer: {faq['answer']}"
+        docs.append({
+            "id":       f"faq_{i}",
+            "text":     text_content,
+            "metadata": {"type": "faq"},
+        })
+    return docs
+
+
+def build_policy_docs() -> list[dict]:
+    """
+    Load policies from data/policies.json.
+    Falls back to empty list if file does not exist.
+    """
+    policy_file = os.path.join(
+        os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+        "data", "policies.json"
+    )
+    if not os.path.exists(policy_file):
+        print("  data/policies.json not found — skipping policies")
+        return []
+
+    with open(policy_file) as f:
+        policies = json.load(f)
+
+    docs = []
+    for i, policy in enumerate(policies):
+        text_content = f"Topic: {policy['topic']}\n{policy['content']}"
+        docs.append({
+            "id":       f"policy_{i}",
+            "text":     text_content,
+            "metadata": {"type": "policy", "topic": policy.get("topic", "")},
+        })
+    return docs
+
+
