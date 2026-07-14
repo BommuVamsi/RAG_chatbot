@@ -46,3 +46,32 @@ BATCH_SIZE      = 32                           # embed this many texts at once
 UPSERT_BATCH    = 100                          # Pinecone max upsert batch size
 FORCE_REINDEX   = os.environ.get("FORCE_REINDEX", "false").lower() == "true"
 
+# ── Helpers ────────────────────────────────────────────────────────────────
+
+def compute_hash(text_content: str) -> str:
+    """
+    MD5 fingerprint of a document's text.
+    Same content → same hash.
+    Different content (e.g. price changed) → different hash → re-index.
+    """
+    return hashlib.md5(text_content.encode("utf-8")).hexdigest()
+
+
+def load_hashes() -> dict[str, str]:
+    """Load previously stored hashes. Returns empty dict on first run."""
+    if FORCE_REINDEX:
+        print("FORCE_REINDEX=true — ignoring stored hashes, re-indexing everything")
+        return {}
+    if not os.path.exists(HASH_FILE):
+        return {}
+    with open(HASH_FILE) as f:
+        return json.load(f)
+
+
+def save_hashes(hashes: dict[str, str]) -> None:
+    """Persist hashes so next run knows what's already indexed."""
+    os.makedirs(os.path.dirname(HASH_FILE), exist_ok=True)
+    with open(HASH_FILE, "w") as f:
+        json.dump(hashes, f, indent=2)
+
+
