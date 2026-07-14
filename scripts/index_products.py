@@ -394,3 +394,7 @@ async def index_all() -> None:
     print(f"   Index: {settings.PINECONE_INDEX_NAME}")
 
 
+# ── Entry point ────────────────────────────────────────────────────────────
+
+if __name__ == "__main__":
+    asyncio.run(index_all())
