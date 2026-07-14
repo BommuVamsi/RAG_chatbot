@@ -21,3 +21,28 @@
 #   With force re-index (ignore hashes, re-index everything):
 #   FORCE_REINDEX=true python scripts/index_products.py
 
+import asyncio
+import hashlib
+import json
+import os
+import sys
+import time
+
+# Add project root to path so app imports work
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from pinecone import Pinecone, ServerlessSpec
+from sentence_transformers import SentenceTransformer
+from sqlalchemy import select, text
+
+from app.config import settings
+from app.database.session import AsyncSessionLocal
+from app.database.models import Product, ProductVariant
+
+# ── Constants ──────────────────────────────────────────────────────────────
+
+HASH_FILE       = "data/.index_hashes.json"   # tracks which docs are indexed
+BATCH_SIZE      = 32                           # embed this many texts at once
+UPSERT_BATCH    = 100                          # Pinecone max upsert batch size
+FORCE_REINDEX   = os.environ.get("FORCE_REINDEX", "false").lower() == "true"
+
