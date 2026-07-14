@@ -293,3 +293,104 @@ def ensure_index_exists(pc: Pinecone) -> None:
         time.sleep(2)
 
 
+# ── Main indexing function ─────────────────────────────────────────────────
+
+async def index_all() -> None:
+    start_time = time.time()
+
+    print("\n── Umadevi Pickles: Pinecone Indexer ──────────────────────────\n")
+
+    # Step 1: Load all documents from DB + JSON files
+    all_docs = await fetch_all_documents()
+
+    if not all_docs:
+        print("No documents to index. Exiting.")
+        return
+
+    # Step 2: Determine which documents need re-indexing
+    stored_hashes  = load_hashes()
+    new_hashes     = {}
+    docs_to_index  = []
+    skipped_count  = 0
+
+    for doc in all_docs:
+        current_hash = compute_hash(doc["text"])
+        new_hashes[doc["id"]] = current_hash
+
+        if stored_hashes.get(doc["id"]) == current_hash:
+            skipped_count += 1     # content unchanged → skip
+        else:
+            docs_to_index.append(doc)   # new or changed → re-index
+
+    print(f"\nDocuments total:    {len(all_docs)}")
+    print(f"Unchanged (skip):   {skipped_count}")
+    print(f"Changed / new:      {len(docs_to_index)}")
+
+    if not docs_to_index:
+        print("\n✅ Nothing changed. Pinecone is already up to date.")
+        save_hashes(new_hashes)
+        return
+
+    # Step 3: Load embedding model
+    print(f"\nLoading embedding model: {settings.EMBEDDING_MODEL}")
+    print("(First run downloads ~270MB — subsequent runs use cache)")
+    model = SentenceTransformer(settings.EMBEDDING_MODEL, trust_remote_code=True)
+    print("Model ready.")
+
+    # Step 4: Generate embeddings in batches
+    print(f"\nGenerating embeddings for {len(docs_to_index)} documents...")
+    texts      = [doc["text"] for doc in docs_to_index]
+    embeddings = []
+
+    for i in range(0, len(texts), BATCH_SIZE):
+        batch  = texts[i : i + BATCH_SIZE]
+        batch_embeddings = model.encode(
+            batch,
+            normalize_embeddings=True,  # normalize so cosine similarity is in [0,1]
+            show_progress_bar=False,
+        ).tolist()
+        embeddings.extend(batch_embeddings)
+        print(f"  Embedded {min(i + BATCH_SIZE, len(texts))}/{len(texts)}")
+
+    # Step 5: Connect to Pinecone and ensure index exists
+    print(f"\nConnecting to Pinecone...")
+    pc = Pinecone(api_key=settings.PINECONE_API_KEY)
+    ensure_index_exists(pc)
+    index = pc.Index(settings.PINECONE_INDEX_NAME)
+
+    # Step 6: Upsert vectors to Pinecone in batches
+    print(f"\nUploading {len(docs_to_index)} vectors to Pinecone...")
+    vectors = [
+        {
+            "id":       doc["id"],
+            "values":   emb,
+            "metadata": {
+                **doc["metadata"],
+                # Store text in metadata so retrieval returns the actual content
+                # WHY: Pinecone query returns metadata — we need text to pass to LLM
+                "text": doc["text"],
+            },
+        }
+        for doc, emb in zip(docs_to_index, embeddings)
+    ]
+
+    for i in range(0, len(vectors), UPSERT_BATCH):
+        batch = vectors[i : i + UPSERT_BATCH]
+        index.upsert(vectors=batch)
+        print(f"  Upserted {min(i + UPSERT_BATCH, len(vectors))}/{len(vectors)}")
+
+    # Step 7: Save new hashes
+    save_hashes(new_hashes)
+
+    # Step 8: Verify
+    stats = index.describe_index_stats()
+    total_vectors = stats.get("total_vector_count", 0)
+
+    elapsed = round(time.time() - start_time, 1)
+    print(f"\n✅ Done in {elapsed}s")
+    print(f"   Indexed: {len(docs_to_index)} documents")
+    print(f"   Skipped: {skipped_count} unchanged documents")
+    print(f"   Pinecone total vectors: {total_vectors}")
+    print(f"   Index: {settings.PINECONE_INDEX_NAME}")
+
+
