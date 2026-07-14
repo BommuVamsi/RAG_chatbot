@@ -202,3 +202,94 @@ def build_policy_docs() -> list[dict]:
     return docs
 
 
+# ── Database fetch ─────────────────────────────────────────────────────────
+
+async def fetch_all_documents() -> list[dict]:
+    """
+    Read all active products and their variants from Neon.
+    Returns list of document dicts ready for embedding.
+    """
+    print("Fetching products from Neon database...")
+    documents = []
+
+    async with AsyncSessionLocal() as db:
+        # Fetch all active products with their variants
+        result = await db.execute(
+            select(Product)
+            .where(Product.is_active == True)
+            .order_by(Product.name)
+        )
+        products = result.scalars().all()
+
+        if not products:
+            print("  WARNING: No active products found in database.")
+            print("  Make sure you have run the seed script first.")
+            return []
+
+        for product in products:
+            # Fetch variants for this product
+            variant_result = await db.execute(
+                select(ProductVariant)
+                .where(ProductVariant.product_id == product.id)
+                .order_by(ProductVariant.weight_grams)
+            )
+            variants = variant_result.scalars().all()
+
+            if not variants:
+                print(f"  WARNING: Product '{product.name}' has no variants — skipping")
+                continue
+
+            # One doc per variant
+            for variant in variants:
+                documents.append(build_variant_doc(product, variant))
+
+            # One overview doc per product
+            documents.append(build_overview_doc(product, list(variants)))
+
+        print(f"  Found {len(products)} products → built {len(documents)} product documents")
+
+    # Add FAQs and policies (from JSON files)
+    faq_docs    = build_faq_docs()
+    policy_docs = build_policy_docs()
+    print(f"  FAQs: {len(faq_docs)} · Policies: {len(policy_docs)}")
+
+    return documents + faq_docs + policy_docs
+
+
+# ── Pinecone setup ─────────────────────────────────────────────────────────
+
+def ensure_index_exists(pc: Pinecone) -> None:
+    """
+    Create the Pinecone index if it does not already exist.
+    Uses Serverless spec (free tier, auto-scales).
+    Dimension 768 matches nomic-embed-text-v1 output size.
+    Metric cosine = best for semantic similarity on normalized embeddings.
+    """
+    existing = [idx.name for idx in pc.list_indexes()]
+
+    if settings.PINECONE_INDEX_NAME in existing:
+        print(f"  Index '{settings.PINECONE_INDEX_NAME}' already exists — skipping creation")
+        return
+
+    print(f"  Creating index '{settings.PINECONE_INDEX_NAME}'...")
+    pc.create_index(
+        name=settings.PINECONE_INDEX_NAME,
+        dimension=768,          # nomic-embed-text-v1 produces 768-dim vectors
+        metric="cosine",        # cosine similarity on normalized vectors
+        spec=ServerlessSpec(
+            cloud="aws",
+            region="us-east-1"  # only region available on free tier
+        ),
+    )
+
+    # Wait for index to be ready
+    print("  Waiting for index to be ready...", end="", flush=True)
+    while True:
+        status = pc.describe_index(settings.PINECONE_INDEX_NAME).status
+        if status.get("ready"):
+            print(" ready.")
+            break
+        print(".", end="", flush=True)
+        time.sleep(2)
+
+
