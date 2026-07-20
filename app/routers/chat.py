@@ -1,5 +1,5 @@
 # This file implements the exact four outcomes defined at the top of this document.
-# READ THE OUTCOME DEFINITIONS AGAIN BEFORE IMPLEMENTING THIS.
+
 
 import uuid
 import time
