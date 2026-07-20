@@ -1,4 +1,4 @@
-# Deep health check — tells you exactly which service is failing.
+# Health check — tells you exactly which service is failing.
 
 import time
 import logging
