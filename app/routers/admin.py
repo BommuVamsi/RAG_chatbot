@@ -1,4 +1,4 @@
-# Simple admin endpoints for managing products.
+# Admin endpoints for managing products.
 # All changes go to Neon DB. Re-indexing Pinecone is a SEPARATE step.
 # WHY SEPARATE: Pinecone indexing takes time and should not block HTTP requests.
 
