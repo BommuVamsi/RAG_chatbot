@@ -47,6 +47,16 @@ async def health():
     except Exception as e:
         checks["database"] = {"status": "error", "error": str(e)}
 
+    # Redis
+    try:
+        from app.memory.session_store import _get_redis
+        redis = await _get_redis()
+        start = time.time()
+        await redis.ping()
+        checks["redis"] = {"status": "ok", "ms": int((time.time()-start)*1000)}
+    except Exception as e:
+        checks["redis"] = {"status": "error", "error": str(e)}
+
     # Embedding model
     checks["embedder"] = {
         "status": "ok" if _model is not None else "not_loaded"
