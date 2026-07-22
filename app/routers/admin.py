@@ -14,15 +14,19 @@ from app.database.models import Product, ProductVariant, AuditLog
 router = APIRouter()
 api_key_header = APIKeyHeader(name="X-Admin-Key")
 
+
 def require_admin(key: str = Security(api_key_header)):
     if key != settings.ADMIN_API_KEY:
         raise HTTPException(403, "Invalid admin key")
 
+
 class StockUpdate(BaseModel):
     in_stock: bool
 
+
 class PriceUpdate(BaseModel):
     price: float
+
 
 @router.put("/admin/products/{product_id}/variants/{weight_grams}/stock")
 async def update_stock(
@@ -66,6 +70,7 @@ async def update_stock(
         "in_stock":     body.in_stock,
     }
 
+
 @router.put("/admin/products/{product_id}/variants/{weight_grams}/price")
 async def update_price(
     product_id:   str,
@@ -106,6 +111,7 @@ async def update_price(
         "weight_grams": weight_grams,
         "new_price":    body.price,
     }
+
 
 @router.get("/admin/metrics")
 async def metrics(db: AsyncSession = Depends(get_db), _: str = Depends(require_admin)):
