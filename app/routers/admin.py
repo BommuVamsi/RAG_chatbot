@@ -28,6 +28,10 @@ class PriceUpdate(BaseModel):
     price: float
 
 
+class MetricsQuery(BaseModel):
+    days: int = 7   # default 7, override by passing ?days=30
+
+
 @router.put("/admin/products/{product_id}/variants/{weight_grams}/stock")
 async def update_stock(
     product_id:   str,
@@ -114,7 +118,7 @@ async def update_price(
 
 
 @router.get("/admin/metrics")
-async def metrics(db: AsyncSession = Depends(get_db), _: str = Depends(require_admin)):
+async def metrics(days: int = 7, db: AsyncSession = Depends(get_db), _: str = Depends(require_admin)):
     """Weekly performance review. Run this to understand chatbot quality."""
     from sqlalchemy import func, text
     result = await db.execute(text("""
@@ -125,7 +129,7 @@ async def metrics(db: AsyncSession = Depends(get_db), _: str = Depends(require_a
             COUNT(CASE WHEN feedback='positive' THEN 1 END) AS thumbs_up,
             COUNT(CASE WHEN feedback='negative' THEN 1 END) AS thumbs_down
         FROM chat_interactions
-        WHERE created_at > now() - interval '7 days'
+        WHERE created_at > now() - interval '{days} days'
         GROUP BY outcome
         ORDER BY total DESC
     """))
