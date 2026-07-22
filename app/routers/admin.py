@@ -60,7 +60,7 @@ async def update_stock(
     await db.commit()
 
     return {
-        "message": f"Stock updated. Re-run the Pinecone indexer to reflect in chatbot.",
+        "message": "Stock updated. Re-run the Pinecone indexer to reflect in chatbot.",
         "product_id":   product_id,
         "weight_grams": weight_grams,
         "in_stock":     body.in_stock,
@@ -93,6 +93,7 @@ async def update_price(
         entity_type="product_variant",
         entity_id=f"{product_id}_{weight_grams}g",
         payload={
+            "product_id":product_id,
             "old_price": old_price,
             "new_price": body.price,
         },
