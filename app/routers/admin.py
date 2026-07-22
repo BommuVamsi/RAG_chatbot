@@ -28,10 +28,6 @@ class PriceUpdate(BaseModel):
     price: float
 
 
-class MetricsQuery(BaseModel):
-    days: int = 7   # default 7, override by passing ?days=30
-
-
 @router.put("/admin/products/{product_id}/variants/{weight_grams}/stock")
 async def update_stock(
     product_id:   str,
