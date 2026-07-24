@@ -1,5 +1,3 @@
-# scripts/index_products.py
-#
 # PURPOSE: Read all active products from Neon DB → convert to text chunks
 #          → generate embeddings → upsert into Pinecone
 #
