@@ -1,7 +1,6 @@
-# Inserts your 6 pickle products and their variants into Neon DB.
+# Inserts your pickle products and their variants into Neon DB.
 # Run this ONCE after alembic upgrade head.
 # Running again is safe — uses upsert (insert or update).
-#
 # After seeding, run: python scripts/index_products.py
 # to push the data into Pinecone.
 
