@@ -1,6 +1,7 @@
 # Tests that the retrieval pipeline returns relevant results
 # and correctly handles empty/low-score results.
 #To run: pytest tests/test_retrieval.py
+
 import pytest
 from unittest.mock import patch, MagicMock
 
