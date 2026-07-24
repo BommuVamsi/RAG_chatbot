@@ -1,7 +1,4 @@
-# tests/test_safety.py
-#
-# To run:
-# pytest tests/test_safety.py
+# To run pytest tests/test_safety.py
 
 import pytest
 from app.safety.filter import check_safety, SafetyDecision
