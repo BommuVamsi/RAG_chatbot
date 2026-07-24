@@ -1,3 +1,4 @@
+# To run: pytest tests/test_price_checker.py
 import pytest
 from unittest.mock import AsyncMock, MagicMock
 from app.verification.price_checker import verify_prices
