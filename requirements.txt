@@ -1,5 +1,6 @@
 alembic>=1.18.5
 asyncpg>=0.31.0      # async PostgreSQL driver
+einops>=0.8.0         # tensor manipulation required by nomic embedding model
 fastapi>=0.138.1
 groq>=1.5.0         # official Groq SDK (not langchain-groq)
 httpx>=0.28.1
