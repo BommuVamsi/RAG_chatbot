@@ -23,6 +23,10 @@ def load_model() -> None:
     )
     logger.info("embedder.ready")
 
+def is_model_loaded() -> bool:
+    """Check if the embedding model has been loaded into memory."""
+    return _model is not None
+
 def embed_query(text: str) -> list[float]:
     """
     Convert a text string into a vector (list of numbers).
