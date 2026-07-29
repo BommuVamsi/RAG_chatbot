@@ -7,14 +7,18 @@ from app.verification.price_checker import verify_prices
 @pytest.mark.asyncio
 async def test_correct_price_passes():
     mock_db = AsyncMock()
-    mock_db.execute.return_value.fetchall.return_value = [(220.0,), (140.0,), (110.0,)]
+    mock_result = MagicMock()
+    mock_result.fetchall.return_value = [(220.0,), (140.0,), (110.0,)]
+    mock_db.execute.return_value = mock_result
     passed, reason = await verify_prices("Mango pickle 500g costs Rs.220", mock_db)
     assert passed is True
 
 @pytest.mark.asyncio
 async def test_wrong_price_fails():
     mock_db = AsyncMock()
-    mock_db.execute.return_value.fetchall.return_value = [(220.0,), (140.0,)]
+    mock_result = MagicMock()
+    mock_result.fetchall.return_value = [(220.0,), (140.0,)]
+    mock_db.execute.return_value = mock_result
     passed, reason = await verify_prices("Mango pickle costs Rs.999", mock_db)
     assert passed is False
 
