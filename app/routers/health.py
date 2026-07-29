@@ -3,7 +3,7 @@
 import time
 import logging
 from fastapi import APIRouter
-from app.retrieval.embedder import _model
+from app.retrieval.embedder import is_model_loaded
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -59,7 +59,7 @@ async def health():
 
     # Embedding model
     checks["embedder"] = {
-        "status": "ok" if _model is not None else "not_loaded"
+        "status": "ok" if is_model_loaded() else "not_loaded"
     }
 
     overall = all(v.get("status") == "ok" for v in checks.values())
