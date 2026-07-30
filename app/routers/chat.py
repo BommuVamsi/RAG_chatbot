@@ -57,8 +57,17 @@ async def chat(
 
     if safety.decision == SafetyDecision.BLOCKED:
         ms = int((time.time() - start) * 1000)
-        await log_interaction(session_id, message, safety.safe_response,
-                              "blocked", None, ms, None, db)
+        await log_interaction(
+            session_id=session_id,
+            question=message,
+            answer=safety.safe_response,
+            outcome="blocked",
+            retrieval_score=None,
+            retrieved_doc_ids=None,
+            latency_ms=ms,
+            price_check_passed=None,
+            db=db,
+        )
         return {
             "session_id":     session_id,
             "reply":          safety.safe_response,
@@ -75,8 +84,17 @@ async def chat(
     # ── OUTCOME 2: ABSTAIN (no relevant context) ───────────────────────────
     if not retrieved_docs:
         ms = int((time.time() - start) * 1000)
-        iid = await log_interaction(session_id, message, ABSTAIN_RESPONSE,
-                                    "abstained", top_score, ms, None, db)
+        iid = await log_interaction(
+            session_id=session_id,
+            question=message,
+            answer=ABSTAIN_RESPONSE,
+            outcome="abstained",
+            retrieval_score=top_score,
+            retrieved_doc_ids=None,
+            latency_ms=ms,
+            price_check_passed=None,
+            db=db,
+        )
         return {
             "session_id":     session_id,
             "reply":          ABSTAIN_RESPONSE,
@@ -97,8 +115,18 @@ async def chat(
     # ── OUTCOME 3: UNAVAILABLE (Groq failed) ───────────────────────────────
     if response_text is None:
         ms = int((time.time() - start) * 1000)
-        iid = await log_interaction(session_id, message, UNAVAILABLE_RESPONSE,
-                                    "unavailable", top_score, retrieved_docs, ms, None, db)
+        doc_ids = [doc["doc_id"] for doc in retrieved_docs] if retrieved_docs else None
+        iid = await log_interaction(
+            session_id=session_id,
+            question=message,
+            answer=UNAVAILABLE_RESPONSE,
+            outcome="unavailable",
+            retrieval_score=top_score,
+            retrieved_doc_ids=doc_ids,
+            latency_ms=ms,
+            price_check_passed=None,
+            db=db,
+        )
         return {
             "session_id":     session_id,
             "reply":          UNAVAILABLE_RESPONSE,
@@ -119,8 +147,18 @@ async def chat(
             f"WhatsApp us at {settings.WHATSAPP_NUMBER}."
         )
         ms = int((time.time() - start) * 1000)
-        iid = await log_interaction(session_id, message, safe_reply,
-                                    "price_check_failed", top_score, retrieved_docs, ms, False, db)
+        doc_ids = [doc["doc_id"] for doc in retrieved_docs] if retrieved_docs else None
+        iid = await log_interaction(
+            session_id=session_id,
+            question=message,
+            answer=safe_reply,
+            outcome="price_check_failed",
+            retrieval_score=top_score,
+            retrieved_doc_ids=doc_ids,
+            latency_ms=ms,
+            price_check_passed=False,
+            db=db,
+        )
         return {
             "session_id":     session_id,
             "reply":          safe_reply,
@@ -131,9 +169,19 @@ async def chat(
     # ── OUTCOME 1: ANSWERED ────────────────────────────────────────────────
     await add_messages(session_id, message, response_text)
 
-    ms  = int((time.time() - start) * 1000)
-    iid = await log_interaction(session_id, message, response_text,
-                                "answered", top_score, retrieved_docs, ms, True, db)
+    ms = int((time.time() - start) * 1000)
+    doc_ids = [doc["doc_id"] for doc in retrieved_docs] if retrieved_docs else None
+    iid = await log_interaction(
+        session_id=session_id,
+        question=message,
+        answer=response_text,
+        outcome="answered",
+        retrieval_score=top_score,
+        retrieved_doc_ids=doc_ids,
+        latency_ms=ms,
+        price_check_passed=True,
+        db=db,
+    )
 
     return {
         "session_id":     session_id,
