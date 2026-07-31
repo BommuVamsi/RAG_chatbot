@@ -86,6 +86,7 @@ def build_variant_doc(product: Product, variant: ProductVariant) -> dict:
 
     text_content = (
         f"Product: {product.name}\n"
+        f"Tagline: {product.tagline or ''}\n"
         f"Category: {product.category}\n"
         f"Type: {'Vegetarian' if product.is_veg else 'Non-Vegetarian'}\n"
         f"Size: {variant.weight_grams}g\n"
@@ -127,6 +128,7 @@ def build_overview_doc(product: Product, variants: list[ProductVariant]) -> dict
 
     text_content = (
         f"Product overview: {product.name}\n"
+        f"Tagline: {product.tagline or ''}\n"
         f"Category: {product.category}\n"
         f"Type: {'Vegetarian' if product.is_veg else 'Non-Vegetarian'}\n"
         f"Available sizes: {all_variants}\n"
@@ -200,6 +202,33 @@ def build_policy_docs() -> list[dict]:
     return docs
 
 
+def build_about_docs() -> list[dict]:
+    """
+    Load brand story, process, and core values from data/about.json.
+    Falls back to empty list if file does not exist.
+    """
+    about_file = os.path.join(
+        os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+        "data", "about.json"
+    )
+    if not os.path.exists(about_file):
+        print("  data/about.json not found — skipping about section")
+        return []
+
+    with open(about_file) as f:
+        items = json.load(f)
+
+    docs = []
+    for i, item in enumerate(items):
+        text_content = f"Topic: {item['topic']}\n{item['content']}"
+        docs.append({
+            "id":       f"about_{i}",
+            "text":     text_content,
+            "metadata": {"type": "about", "topic": item.get("topic", "")},
+        })
+    return docs
+
+
 # ── Database fetch ─────────────────────────────────────────────────────────
 
 async def fetch_all_documents() -> list[dict]:
@@ -246,12 +275,13 @@ async def fetch_all_documents() -> list[dict]:
 
         print(f"  Found {len(products)} products → built {len(documents)} product documents")
 
-    # Add FAQs and policies (from JSON files)
+    # Add FAQs, policies, and About/Brand story (from JSON files)
     faq_docs    = build_faq_docs()
     policy_docs = build_policy_docs()
-    print(f"  FAQs: {len(faq_docs)} · Policies: {len(policy_docs)}")
+    about_docs  = build_about_docs()
+    print(f"  FAQs: {len(faq_docs)} · Policies: {len(policy_docs)} · About/Story: {len(about_docs)}")
 
-    return documents + faq_docs + policy_docs
+    return documents + faq_docs + policy_docs + about_docs
 
 
 # ── Pinecone setup ─────────────────────────────────────────────────────────
