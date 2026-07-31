@@ -1,0 +1,422 @@
+[
+    {
+        "id": "prod-0001",
+        "name": "Mango Pickle",
+        "slug": "mango-pickle",
+        "tagline": "Bold, tangy, and unapologetically spicy",
+        "description": "Made in traditional Telugu style, our Mango Pickle carries the sharp tang of raw mango with a bold spicy kick in every bite. It is prepared in small homemade batches to bring the taste of a real kitchen-made pickle to your everyday meals. No artificial preservatives — just honest homemade flavour.",
+        "ingredients": "Raw mango, good-quality sesame oil, red chilli powder, salt, mustard seeds, fenugreek powder, garlic",
+        "storage": "Store in a cool, dry place away from direct sunlight. Always use a clean, dry spoon. Refrigerate after opening for better freshness.",
+        "shelf_life": "Can stay good for up to 1 year when unopened. Best consumed within 5 months after opening.",
+        "category": "pickle",
+        "is_veg": true,
+        "is_active": true,
+        "is_featured": true,
+        "is_bestseller": true,
+        "is_new": false,
+        "variants": [
+            { "id": "v-0001-250",  "weight_grams": 250,  "price": 90,  "in_stock": true },
+            { "id": "v-0001-500",  "weight_grams": 500,  "price": 180, "in_stock": true },
+            { "id": "v-0001-1000", "weight_grams": 1000, "price": 340, "in_stock": true }
+        ]
+    },
+    {
+        "id": "prod-0002",
+        "name": "Gongura Pickle",
+        "slug": "gongura-pickle",
+        "tagline": "Earthy, sour, and impossible to put down",
+        "description": "Prepared in traditional homemade style, our Gongura Pickle brings the natural sourness of gongura leaves together with bold spices and garlic. Its rich, tangy flavour pairs perfectly with hot rice, ghee, dosa, idli, and curd rice. No artificial preservatives — just honest homemade taste.",
+        "ingredients": "Gongura leaves, groundnut oil, garlic, dried red chillies, mustard seeds, fenugreek seeds, urad dal, cumin seeds, turmeric, salt",
+        "storage": "Store in a cool, dry place. Always use a clean, dry spoon. Refrigerate after opening for better freshness.",
+        "shelf_life": "Once opened, best consumed within 3 months.",
+        "category": "pickle",
+        "is_veg": true,
+        "is_active": true,
+        "is_featured": true,
+        "is_bestseller": true,
+        "is_new": false,
+        "variants": [
+            { "id": "v-0002-250",  "weight_grams": 250,  "price": 90,  "in_stock": true },
+            { "id": "v-0002-500",  "weight_grams": 500,  "price": 180, "in_stock": true },
+            { "id": "v-0002-1000", "weight_grams": 1000, "price": 340, "in_stock": true }
+        ]
+    },
+    {
+        "id": "prod-0003",
+        "name": "Lemon Pickle",
+        "slug": "lemon-pickle",
+        "tagline": "Sharp, zesty, tangy and spicy",
+        "description": "Prepared in traditional homemade style, our Lemon Pickle brings together the natural sharpness of lemon with a bold mix of spice and tang. Its balanced flavour makes it a perfect side for curd rice, hot rice, dosa, idli, and chapati. No artificial preservatives — just honest homemade taste.",
+        "ingredients": "Lemon, oil, red chilli powder, mustard seeds, fenugreek seeds, turmeric, salt",
+        "storage": "Store in a cool, dry place away from direct sunlight. Always use a clean, dry spoon. Refrigerate after opening for better freshness.",
+        "shelf_life": "Once opened, best consumed within 1 year.",
+        "category": "pickle",
+        "is_veg": true,
+        "is_active": true,
+        "is_featured": true,
+        "is_bestseller": false,
+        "is_new": false,
+        "variants": [
+            { "id": "v-0003-250",  "weight_grams": 250,  "price": 90,  "in_stock": true },
+            { "id": "v-0003-500",  "weight_grams": 500,  "price": 180, "in_stock": true },
+            { "id": "v-0003-1000", "weight_grams": 1000, "price": 340, "in_stock": true }
+        ]
+    },
+    {
+        "id": "prod-0004",
+        "name": "Tomato Pickle",
+        "slug": "tomato-pickle",
+        "tagline": "Tangy, spicy, and full of homemade flavour",
+        "description": "Prepared in traditional homemade style, our Tomato Pickle brings the natural tang of tomatoes together with tamarind and bold spices. Its rich, spicy flavour makes it a perfect side for hot rice, dosa, idli, chapati, and curd rice. No artificial preservatives — just honest homemade taste.",
+        "ingredients": "Tomato, tamarind, quality edible oil, red chilli powder, mustard seeds, fenugreek seeds, turmeric, salt",
+        "storage": "Store in a cool, dry place away from direct sunlight. Always use a clean, dry spoon. Refrigerate after opening for better freshness.",
+        "shelf_life": "Once opened, best consumed within 1 year.",
+        "category": "pickle",
+        "is_veg": true,
+        "is_active": true,
+        "is_featured": false,
+        "is_bestseller": false,
+        "is_new": false,
+        "variants": [
+            { "id": "v-0004-250",  "weight_grams": 250,  "price": 90,  "in_stock": true },
+            { "id": "v-0004-400",  "weight_grams": 400,  "price": 180, "in_stock": true },
+            { "id": "v-0004-1000", "weight_grams": 1000, "price": 340, "in_stock": true }
+        ]
+    },
+    {
+        "id": "prod-0005",
+        "name": "Chicken Pickle",
+        "slug": "chicken-pickle",
+        "tagline": "Spicy, rich, and packed with homemade flavour",
+        "description": "Prepared in traditional homemade style, our Chicken Pickle brings tender chicken pieces together with bold spices, garlic, and a touch of lemony tang. Its rich and spicy taste makes it a perfect side for hot rice, roti, dosa, chapati, and even simple meals. No artificial preservatives — just honest homemade taste.",
+        "ingredients": "Chicken, quality edible oil, ginger-garlic paste, lemon juice, cumin seeds, red chilli powder, coriander seeds, mustard seeds, fenugreek seeds, turmeric, salt",
+        "storage": "Refrigerate after opening. Always keep sealed and use a clean, dry spoon.",
+        "shelf_life": "Once opened, best consumed within 3 months.",
+        "category": "pickle",
+        "is_veg": false,
+        "is_active": true,
+        "is_featured": true,
+        "is_bestseller": true,
+        "is_new": false,
+        "variants": [
+            { "id": "v-0005-250",  "weight_grams": 250,  "price": 230, "in_stock": true },
+            { "id": "v-0005-500",  "weight_grams": 500,  "price": 460, "in_stock": true },
+            { "id": "v-0005-1000", "weight_grams": 1000, "price": 900, "in_stock": true }
+        ]
+    },
+    {
+        "id": "prod-0006",
+        "name": "Prawn Pickle",
+        "slug": "prawn-pickle",
+        "tagline": "Fiery, coastal, and full of bold flavour",
+        "description": "Prepared in traditional homemade style, our Prawn Pickle brings fresh prawns together with garlic, spices, and a rich spicy kick. Its bold coastal taste makes it a perfect side for hot rice, dal rice, roti, chapati, and simple everyday meals. No artificial preservatives — just honest homemade taste.",
+        "ingredients": "Fresh prawns, quality edible oil, ginger-garlic paste, red chilli powder, mustard powder, fenugreek powder, turmeric, lemon juice, salt",
+        "storage": "Refrigerate after opening. Always keep sealed and use a clean, dry spoon.",
+        "shelf_life": "Once opened, best consumed within 2 months.",
+        "category": "pickle",
+        "is_veg": false,
+        "is_active": true,
+        "is_featured": false,
+        "is_bestseller": false,
+        "is_new": false,
+        "variants": [
+            { "id": "v-0006-250",  "weight_grams": 250,  "price": 400,  "in_stock": true },
+            { "id": "v-0006-400",  "weight_grams": 400,  "price": 800,  "in_stock": true },
+            { "id": "v-0006-1000", "weight_grams": 1000, "price": 1580, "in_stock": true }
+        ]
+    },
+    {
+        "id": "prod-0007",
+        "name": "Fish Pickle",
+        "slug": "fish-pickle",
+        "tagline": "Spicy, rich, and full of coastal flavour",
+        "description": "Prepared in traditional homemade style, our Fish Pickle brings fish together with garlic, spices, and a bold spicy kick. Its rich coastal taste makes it a perfect side for hot rice, dal rice, roti, chapati, and simple everyday meals. No artificial preservatives — just honest homemade taste.",
+        "ingredients": "Fish, quality edible oil, ginger-garlic paste, red chilli powder, mustard powder, fenugreek powder, lemon juice, salt",
+        "storage": "Refrigerate after opening. Always keep sealed and use a clean, dry spoon.",
+        "shelf_life": "Once opened, best consumed within 2 months.",
+        "category": "pickle",
+        "is_veg": false,
+        "is_active": true,
+        "is_featured": false,
+        "is_bestseller": false,
+        "is_new": false,
+        "variants": [
+            { "id": "v-0007-250",  "weight_grams": 250,  "price": 270,  "in_stock": true },
+            { "id": "v-0007-400",  "weight_grams": 400,  "price": 540,  "in_stock": true },
+            { "id": "v-0007-1000", "weight_grams": 1000, "price": 1080, "in_stock": true }
+        ]
+    },
+    {
+        "id": "prod-0008",
+        "name": "Mutton Pickle",
+        "slug": "mutton-pickle",
+        "tagline": "Rich, spicy, and made for true meat lovers",
+        "description": "Prepared in traditional homemade style, our Mutton Pickle brings tender mutton pieces together with bold spices, garlic, and deep homemade flavour. Its rich and spicy taste makes it a perfect side for hot rice, roti, chapati, dosa, and simple everyday meals. No artificial preservatives — just honest homemade taste.",
+        "ingredients": "Mutton, quality edible oil, ginger-garlic paste, red chilli powder, coriander powder, mustard powder, fenugreek powder, cloves, turmeric, salt",
+        "storage": "Refrigerate after opening. Always keep sealed and use a clean, dry spoon.",
+        "shelf_life": "Once opened, best consumed within 3 months.",
+        "category": "pickle",
+        "is_veg": false,
+        "is_active": true,
+        "is_featured": false,
+        "is_bestseller": false,
+        "is_new": false,
+        "variants": [
+            { "id": "v-0008-250",  "weight_grams": 250,  "price": 400,  "in_stock": true },
+            { "id": "v-0008-400",  "weight_grams": 400,  "price": 800,  "in_stock": true },
+            { "id": "v-0008-1000", "weight_grams": 1000, "price": 1600, "in_stock": true }
+        ]
+    },
+    {
+        "id": "prod-0009",
+        "name": "Pandu Mirapakaya Pickle",
+        "slug": "pandu-mirapakaya-pickle",
+        "tagline": "Fiery, bold, and packed with ripe red chilli flavour",
+        "description": "Prepared in traditional homemade style, our Pandu Mirapakaya Pickle brings the deep heat of ripe red chillies with the sharpness of tamarind and the aroma of garlic. Its strong, spicy flavour makes it a perfect match for hot rice, ghee, dosa, idli, and chapati. No artificial preservatives — just honest homemade taste.",
+        "ingredients": "Ripe red chillies, quality edible oil, garlic, tamarind, mustard seeds, cumin seeds, fenugreek seeds, turmeric, curry leaves, salt",
+        "storage": "Store in a cool, dry place away from direct sunlight. Always use a clean, dry spoon. Refrigerate after opening for better freshness.",
+        "shelf_life": "Once opened, best consumed within 1 year.",
+        "category": "pickle",
+        "is_veg": true,
+        "is_active": true,
+        "is_featured": false,
+        "is_bestseller": false,
+        "is_new": true,
+        "variants": [
+            { "id": "v-0009-250",  "weight_grams": 250,  "price": 90,  "in_stock": true },
+            { "id": "v-0009-500",  "weight_grams": 500,  "price": 180, "in_stock": true },
+            { "id": "v-0009-1000", "weight_grams": 1000, "price": 340, "in_stock": true }
+        ]
+    },
+    {
+        "id": "prod-0010",
+        "name": "Cauliflower Pickle",
+        "slug": "cauliflower-pickle",
+        "tagline": "Crunchy, spicy, and full of homemade flavour",
+        "description": "Prepared in traditional homemade style, our Cauliflower Pickle brings the natural crunch of cauliflower together with bold spices. Its spicy and flavourful taste makes it a great side for curd rice, hot rice, chapati, dosa, and idli. No artificial preservatives — just honest homemade taste.",
+        "ingredients": "Cauliflower, quality edible oil, mustard seeds, red chilli powder, fenugreek seeds, salt",
+        "storage": "Store in a cool, dry place away from direct sunlight. Always use a clean, dry spoon. Refrigerate after opening for better freshness.",
+        "shelf_life": "Once opened, best consumed within 6 months.",
+        "category": "pickle",
+        "is_veg": true,
+        "is_active": true,
+        "is_featured": false,
+        "is_bestseller": false,
+        "is_new": true,
+        "variants": [
+            { "id": "v-0010-250",  "weight_grams": 250,  "price": 90,  "in_stock": true },
+            { "id": "v-0010-500",  "weight_grams": 500,  "price": 180, "in_stock": true },
+            { "id": "v-0010-1000", "weight_grams": 1000, "price": 340, "in_stock": true }
+        ]
+    },
+    {
+        "id": "prod-0011",
+        "name": "Usirikaya Pickle",
+        "slug": "usirikaya-pickle",
+        "tagline": "Tangy, bold, and naturally flavourful",
+        "description": "Prepared in traditional homemade style, our Usirikaya Pickle brings the sharp tang of Indian gooseberry together with tamarind and bold spices. Its rich, sour-spicy taste makes it a perfect side for hot rice, curd rice, dosa, idli, and chapati. No artificial preservatives — just honest homemade taste.",
+        "ingredients": "Usirikaya, quality edible oil, garlic, red chilli powder, mustard seeds, fenugreek powder, salt",
+        "storage": "Store in a cool, dry place away from direct sunlight. Always use a clean, dry spoon. Refrigerate after opening for better freshness.",
+        "shelf_life": "Once opened, best consumed within 6 months.",
+        "category": "pickle",
+        "is_veg": true,
+        "is_active": true,
+        "is_featured": false,
+        "is_bestseller": false,
+        "is_new": true,
+        "variants": [
+            { "id": "v-0011-250",  "weight_grams": 250,  "price": 90,  "in_stock": true },
+            { "id": "v-0011-500",  "weight_grams": 500,  "price": 180, "in_stock": true },
+            { "id": "v-0011-1000", "weight_grams": 1000, "price": 340, "in_stock": true }
+        ]
+    },
+    {
+        "id": "prod-0012",
+        "name": "Kakarakaya Pickle",
+        "slug": "kakarakaya-pickle",
+        "tagline": "Bitter, spicy, and perfectly balanced",
+        "description": "Prepared in traditional homemade style, our Kakarakaya Pickle balances the natural bitterness of bitter gourd with tamarind and bold spices. Its strong, flavourful taste makes it a great side for hot rice, curd rice, chapati, dosa, and idli. No artificial preservatives — just honest homemade taste.",
+        "ingredients": "Kakarakaya, quality edible oil, tamarind, red chilli powder, mustard seeds, mustard powder, fenugreek seeds, turmeric, salt",
+        "storage": "Store in a cool, dry place away from direct sunlight. Always use a clean, dry spoon. Refrigerate after opening for better freshness.",
+        "shelf_life": "Once opened, best consumed within 3 months.",
+        "category": "pickle",
+        "is_veg": true,
+        "is_active": true,
+        "is_featured": false,
+        "is_bestseller": false,
+        "is_new": true,
+        "variants": [
+            { "id": "v-0012-250",  "weight_grams": 250,  "price": 90,  "in_stock": true },
+            { "id": "v-0012-500",  "weight_grams": 500,  "price": 180, "in_stock": true },
+            { "id": "v-0012-1000", "weight_grams": 1000, "price": 340, "in_stock": true }
+        ]
+    },
+    {
+        "id": "prod-0013",
+        "name": "Chikkudukaya Pickle",
+        "slug": "chikkudukaya-pickle",
+        "tagline": "Spicy, earthy, and full of homemade flavour",
+        "description": "Prepared in traditional homemade style, our Chikkudukaya Pickle brings the unique taste of broad beans together with chilli, mustard seeds, and simple homemade spices. Its bold and earthy flavour makes it a great side for hot rice, curd rice, chapati, dosa, and idli. No artificial preservatives — just honest homemade taste.",
+        "ingredients": "Chikkudukaya, quality edible oil, salt, chilli powder, mustard seeds",
+        "storage": "Store in a cool, dry place away from direct sunlight. Always use a clean, dry spoon. Refrigerate after opening for better freshness.",
+        "shelf_life": "Once opened, best consumed within 3 months.",
+        "category": "pickle",
+        "is_veg": true,
+        "is_active": true,
+        "is_featured": false,
+        "is_bestseller": false,
+        "is_new": true,
+        "variants": [
+            { "id": "v-0013-250",  "weight_grams": 250,  "price": 90,  "in_stock": true },
+            { "id": "v-0013-500",  "weight_grams": 500,  "price": 180, "in_stock": true },
+            { "id": "v-0013-1000", "weight_grams": 1000, "price": 340, "in_stock": true }
+        ]
+    },
+    {
+        "id": "prod-0014",
+        "name": "Tamarind Pickle",
+        "slug": "tamarind-pickle",
+        "tagline": "Tangy, spicy, and packed with bold homemade flavour",
+        "description": "Prepared in traditional homemade style, our Tamarind Pickle brings the deep tang of tamarind together with garlic and bold spices. Its strong sour-spicy taste makes it a perfect side for hot rice, curd rice, dosa, idli, chapati, and simple everyday meals. No artificial preservatives — just honest homemade taste.",
+        "ingredients": "Tamarind, quality edible oil, red chilli powder, mustard powder, fenugreek powder, garlic, salt",
+        "storage": "Store in a cool, dry place away from direct sunlight. Always use a clean, dry spoon. Refrigerate after opening for better freshness.",
+        "shelf_life": "Once opened, best consumed within 2 months.",
+        "category": "pickle",
+        "is_veg": true,
+        "is_active": true,
+        "is_featured": false,
+        "is_bestseller": false,
+        "is_new": true,
+        "variants": [
+            { "id": "v-0014-250",  "weight_grams": 250,  "price": 90,  "in_stock": true },
+            { "id": "v-0014-500",  "weight_grams": 500,  "price": 180, "in_stock": true },
+            { "id": "v-0014-1000", "weight_grams": 1000, "price": 340, "in_stock": true }
+        ]
+    },
+    {
+        "id": "prod-0015",
+        "name": "Ariselu",
+        "slug": "ariselu",
+        "tagline": "Traditional, rich, and naturally sweetened with jaggery",
+        "description": "Prepared in traditional Telugu style, our Ariselu are made using freshly prepared rice flour, jaggery and sesame seeds. The carefully prepared dough is shaped by hand and fried until it develops a flavourful outer layer with a soft and slightly chewy centre. Traditionally enjoyed during Sankranti, weddings and family celebrations, every batch carries the familiar homemade taste enjoyed across generations. Prepared in small homemade batches with no artificial preservatives — just honest homemade flavour.",
+        "ingredients": "Rice flour, jaggery, sesame seeds and cooking oil",
+        "storage": "Store in a clean, dry, airtight container away from direct sunlight, heat and moisture. Always use clean, dry hands or utensils while handling. Keep the package tightly closed after every use.",
+        "shelf_life": "Best consumed within 20 days from the date of preparation when stored properly in a clean, dry and airtight container.",
+        "category": "sweet",
+        "is_veg": true,
+        "is_active": true,
+        "is_featured": true,
+        "is_bestseller": true,
+        "is_new": true,
+        "variants": [
+            { "id": "v-0015-250",  "weight_grams": 250,  "price": 120, "in_stock": true },
+            { "id": "v-0015-500",  "weight_grams": 500,  "price": 239, "in_stock": true },
+            { "id": "v-0015-1000", "weight_grams": 1000, "price": 470, "in_stock": true }
+        ]
+    },
+    {
+        "id": "prod-0016",
+        "name": "Goramitti",
+        "slug": "goramitti",
+        "tagline": "Crispy, mildly sweet, and full of traditional flavour",
+        "description": "Goramitti, traditionally known as Gorumitilu, is a classic Telugu sweet snack prepared using maida, Bombay rava and jaggery. The dough is carefully shaped into small decorative pieces, fried until crisp and coated with the rich sweetness of jaggery. Prepared in small homemade batches, Goramitti offers a satisfying crunch and gentle traditional sweetness in every bite. It is a perfect choice for festive occasions, tea time or everyday sweet cravings. No artificial preservatives — just honest homemade flavour.",
+        "ingredients": "Maida, Bombay rava, jaggery, cardamom, ghee and cooking oil",
+        "storage": "Store in a clean, dry, airtight container away from direct sunlight, heat and moisture. Always use clean, dry hands or utensils while serving. Close the package tightly after every use to retain freshness and crispness.",
+        "shelf_life": "Best consumed within 20 days from the date of preparation when stored properly in a clean, dry and airtight container.",
+        "category": "sweet",
+        "is_veg": true,
+        "is_active": true,
+        "is_featured": false,
+        "is_bestseller": false,
+        "is_new": true,
+        "variants": [
+            { "id": "v-0016-250",  "weight_grams": 250,  "price": 120, "in_stock": true },
+            { "id": "v-0016-500",  "weight_grams": 500,  "price": 239, "in_stock": true },
+            { "id": "v-0016-1000", "weight_grams": 1000, "price": 470, "in_stock": true }
+        ]
+    },
+    {
+        "id": "prod-0017",
+        "name": "Boondi Laddu",
+        "slug": "boondi-laddu",
+        "tagline": "Soft, festive, and filled with traditional sweetness",
+        "description": "Prepared in traditional homemade style, our Boondi Laddu is made from tiny golden gram-flour pearls soaked in fragrant sugar syrup and carefully shaped by hand. Soft, flavourful and satisfyingly sweet, every laddu carries the familiar taste of festivals, poojas, weddings and family celebrations. Cashews and raisins add a pleasant richness and texture to every bite. Made in small homemade batches to provide the warmth and freshness of a traditional kitchen-made sweet. No artificial preservatives — just honest homemade flavour.",
+        "ingredients": "Gram flour, sugar, cardamom, cashews, raisins, ghee and cooking oil",
+        "storage": "Store in a clean, dry, airtight container away from direct sunlight, heat and moisture. Always use clean, dry hands while handling. Keep the package tightly closed after every use. Refrigeration may make the laddus firmer. Allow them to return to room temperature before serving for the best texture and flavour.",
+        "shelf_life": "Best consumed within 7 days from the date of preparation when stored properly in a clean, dry and airtight container.",
+        "category": "sweet",
+        "is_veg": true,
+        "is_active": true,
+        "is_featured": false,
+        "is_bestseller": false,
+        "is_new": true,
+        "variants": [
+            { "id": "v-0017-250",  "weight_grams": 250,  "price": 120, "in_stock": true },
+            { "id": "v-0017-500",  "weight_grams": 500,  "price": 239, "in_stock": true },
+            { "id": "v-0017-1000", "weight_grams": 1000, "price": 470, "in_stock": true }
+        ]
+    },
+    {
+        "id": "prod-0018",
+        "name": "Janthikalu",
+        "slug": "janthikalu",
+        "tagline": "Crunchy, flavourful, and traditionally spiced",
+        "description": "Our Janthikalu are prepared in traditional Telugu style using rice flour, roasted gram flour and carefully selected spices. The seasoned dough is pressed into its familiar spiral shape and fried until perfectly crisp and golden. Every piece offers a satisfying crunch with the balanced flavour of sesame seeds, cumin and mild spices. Prepared in small homemade batches, Janthikalu are ideal for tea time, travel, festive occasions or everyday snacking. No artificial preservatives — just honest homemade flavour.",
+        "ingredients": "Rice flour, roasted gram flour, sesame seeds, cumin, ajwain, red chilli powder, salt, ghee and cooking oil",
+        "storage": "Store in a clean, dry, airtight container away from direct sunlight, heat and moisture. Always use clean, dry hands or utensils while serving. Close the package immediately after every use to maintain freshness and crispness.",
+        "shelf_life": "Best consumed within 30 days from the date of preparation when stored properly in a clean, dry and airtight container.",
+        "category": "snack",
+        "is_veg": true,
+        "is_active": true,
+        "is_featured": true,
+        "is_bestseller": false,
+        "is_new": true,
+        "variants": [
+            { "id": "v-0018-250",  "weight_grams": 250,  "price": 120, "in_stock": true },
+            { "id": "v-0018-500",  "weight_grams": 500,  "price": 239, "in_stock": true },
+            { "id": "v-0018-1000", "weight_grams": 1000, "price": 470, "in_stock": true }
+        ]
+    },
+    {
+        "id": "prod-0019",
+        "name": "Karapusa",
+        "slug": "karapusa",
+        "tagline": "Light, crispy, and deliciously savoury",
+        "description": "Prepared in traditional Telugu style, our Karapusa delivers a light and crispy texture with a pleasantly spiced savoury flavour in every bite. The seasoned gram-flour and rice-flour dough is carefully pressed into thin strands and fried until golden and crisp. Prepared in small homemade batches, Karapusa is delicious on its own and pairs perfectly with tea, coffee or your favourite homemade mixture. No artificial preservatives — just honest homemade flavour.",
+        "ingredients": "Gram flour, rice flour, red chilli powder, ajwain, turmeric, salt and cooking oil",
+        "storage": "Store in a clean, dry, airtight container away from direct sunlight, heat and moisture. Always use clean, dry hands or utensils while serving. Close the package tightly after every use to retain freshness and crispness.",
+        "shelf_life": "Best consumed within 30 days from the date of preparation when stored properly in a clean, dry and airtight container.",
+        "category": "snack",
+        "is_veg": true,
+        "is_active": true,
+        "is_featured": false,
+        "is_bestseller": false,
+        "is_new": true,
+        "variants": [
+            { "id": "v-0019-250",  "weight_grams": 250,  "price": 120, "in_stock": true },
+            { "id": "v-0019-500",  "weight_grams": 500,  "price": 239, "in_stock": true },
+            { "id": "v-0019-1000", "weight_grams": 1000, "price": 470, "in_stock": true }
+        ]
+    },
+    {
+        "id": "prod-0020",
+        "name": "Boondi",
+        "slug": "boondi",
+        "tagline": "Crispy, spicy, and irresistibly crunchy",
+        "description": "Our Spicy Boondi (Kara Boondi) is made from crispy gram flour pearls seasoned with aromatic spices, curry leaves, and roasted peanuts for an irresistible crunchy snack. Each bite delivers the perfect balance of spice and crispiness, making it an ideal tea-time companion or a delicious anytime snack. Prepared in small homemade batches to ensure authentic taste, freshness, and consistent quality. No artificial preservatives — just honest homemade flavour.",
+        "ingredients": "Gram flour (besan), rice flour, chilli powder, salt, turmeric, curry leaves, roasted peanuts, asafoetida (hing), cooking oil, and selected spices",
+        "storage": "Store in a clean, dry, airtight container away from direct sunlight and moisture. Always use clean, dry hands or a dry spoon while serving. Close the container tightly after every use to maintain its crispiness.",
+        "shelf_life": "Best consumed within 30 days from the date of preparation when stored properly in an airtight container.",
+        "category": "snack",
+        "is_veg": true,
+        "is_active": true,
+        "is_featured": false,
+        "is_bestseller": false,
+        "is_new": true,
+        "variants": [
+            { "id": "v-0020-250",  "weight_grams": 250,  "price": 120, "in_stock": true },
+            { "id": "v-0020-500",  "weight_grams": 500,  "price": 239, "in_stock": true },
+            { "id": "v-0020-1000", "weight_grams": 1000, "price": 470, "in_stock": true }
+        ]
+    }
+]
