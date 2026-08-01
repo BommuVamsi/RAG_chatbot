@@ -12,7 +12,8 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 
-from app.database.session import AsyncSessionLocal
+from app.database.session import AsyncSessionLocal, engine
+from app.database.base import Base
 from app.database.models import Product, ProductVariant
 
 # ── Data loading ───────────────────────────────────────────────────────────
@@ -46,7 +47,12 @@ def load_products() -> list[dict]:
 # ── Seed function ──────────────────────────────────────────────────────────
 
 async def seed() -> None:
-    print("\n── Umadevi Pickles: Database Seeder ───────────────────────────\n")
+    print("\n-- Umadevi Pickles: Database Seeder ---------------------------\n")
+
+    # Auto-create tables in database if they don't exist
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
+    print("Database tables verified / created.")
 
     products_data = load_products()
 
@@ -93,7 +99,7 @@ async def seed() -> None:
 
         await db.commit()
 
-    print(f"\n✅ Seeding complete")
+    print(f"\n[OK] Seeding complete")
     print(f"   Products created:  {products_created}")
     print(f"   Products updated:  {products_updated}")
     print(f"   Variants upserted: {variants_upserted}")
