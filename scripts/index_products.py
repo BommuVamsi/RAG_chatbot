@@ -229,6 +229,38 @@ def build_about_docs() -> list[dict]:
     return docs
 
 
+def build_category_docs(products: list[Product]) -> list[dict]:
+    """
+    Build summary documents for each category (pickles, sweets, snacks).
+    WHY: When users ask category-level questions like "what sweets are available?"
+    or "list all snacks", retrieving a category summary document gives the LLM
+    the complete list of available items in that category.
+    """
+    categories: dict[str, list[str]] = {}
+    for p in products:
+        cat = (p.category or "other").strip().lower()
+        categories.setdefault(cat, []).append(p.name)
+
+    cat_docs = []
+    for cat_name, product_names in categories.items():
+        doc_id = f"category_{cat_name}"
+        title = cat_name.capitalize()
+        text_content = (
+            f"Category: {title}s / {title} Items / List of {title}s\n"
+            f"Available {title} Products: {', '.join(product_names)}\n"
+            f"Umadevi Pickles offers the following authentic traditional homemade {cat_name} items: {', '.join(product_names)}."
+        )
+        cat_docs.append({
+            "id": doc_id,
+            "text": text_content,
+            "metadata": {
+                "type": "category_summary",
+                "category": cat_name,
+            }
+        })
+    return cat_docs
+
+
 # ── Database fetch ─────────────────────────────────────────────────────────
 
 async def fetch_all_documents() -> list[dict]:
@@ -273,15 +305,16 @@ async def fetch_all_documents() -> list[dict]:
             # One overview doc per product
             documents.append(build_overview_doc(product, list(variants)))
 
-        print(f"  Found {len(products)} products → built {len(documents)} product documents")
+        category_docs = build_category_docs(list(products))
+        print(f"  Found {len(products)} products -> built {len(documents)} product documents + {len(category_docs)} category summaries")
 
     # Add FAQs, policies, and About/Brand story (from JSON files)
     faq_docs    = build_faq_docs()
     policy_docs = build_policy_docs()
     about_docs  = build_about_docs()
-    print(f"  FAQs: {len(faq_docs)} · Policies: {len(policy_docs)} · About/Story: {len(about_docs)}")
+    print(f"  FAQs: {len(faq_docs)} | Policies: {len(policy_docs)} | About/Story: {len(about_docs)}")
 
-    return documents + faq_docs + policy_docs + about_docs
+    return documents + category_docs + faq_docs + policy_docs + about_docs
 
 
 # ── Pinecone setup ─────────────────────────────────────────────────────────
@@ -321,12 +354,12 @@ def ensure_index_exists(pc: Pinecone) -> None:
         time.sleep(2)
 
 
-# ── Main indexing function ─────────────────────────────────────────────────
+# -- Main indexing function -------------------------------------------------
 
 async def index_all() -> None:
     start_time = time.time()
 
-    print("\n── Umadevi Pickles: Pinecone Indexer ──────────────────────────\n")
+    print("\n-- Umadevi Pickles: Pinecone Indexer --------------------------\n")
 
     # Step 1: Load all documents from DB + JSON files
     all_docs = await fetch_all_documents()
@@ -355,7 +388,7 @@ async def index_all() -> None:
     print(f"Changed / new:      {len(docs_to_index)}")
 
     if not docs_to_index:
-        print("\n✅ Nothing changed. Pinecone is already up to date.")
+        print("\n[OK] Nothing changed. Pinecone is already up to date.")
         save_hashes(new_hashes)
         return
 
@@ -372,8 +405,10 @@ async def index_all() -> None:
 
     for i in range(0, len(texts), BATCH_SIZE):
         batch  = texts[i : i + BATCH_SIZE]
+        # Nomic AI requires 'search_document: ' prefix for document embeddings
+        prefixed_batch = [f"search_document: {t}" if not t.startswith("search_document:") else t for t in batch]
         batch_embeddings = model.encode(
-            batch,
+            prefixed_batch,
             normalize_embeddings=True,  # normalize so cosine similarity is in [0,1]
             show_progress_bar=False,
         ).tolist()
@@ -415,7 +450,7 @@ async def index_all() -> None:
     total_vectors = stats.get("total_vector_count", 0)
 
     elapsed = round(time.time() - start_time, 1)
-    print(f"\n✅ Done in {elapsed}s")
+    print(f"\n[OK] Done in {elapsed}s")
     print(f"   Indexed: {len(docs_to_index)} documents")
     print(f"   Skipped: {skipped_count} unchanged documents")
     print(f"   Pinecone total vectors: {total_vectors}")
