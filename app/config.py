@@ -21,10 +21,9 @@ class Settings(BaseSettings):
     PINECONE_API_KEY: str
     PINECONE_INDEX_NAME: str = "umadevi-pickles"
     PINECONE_TOP_K: int = 3
-    # WHY 0.75 threshold: Below 0.75 similarity the retrieved document
-    # is probably not relevant enough to answer from.
-    # Answering with low-relevance context causes hallucination.
-    PINECONE_MIN_SCORE: float = 0.75
+    # WHY 0.60 threshold: Optimal production threshold for nomic-embed-text-v1.
+    # Below 0.60 similarity the retrieved document is probably not relevant enough.
+    PINECONE_MIN_SCORE: float = 0.60
 
     # Database
     DATABASE_URL: str
