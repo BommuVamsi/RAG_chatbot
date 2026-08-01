@@ -21,9 +21,10 @@ class Settings(BaseSettings):
     PINECONE_API_KEY: str
     PINECONE_INDEX_NAME: str = "umadevi-pickles"
     PINECONE_TOP_K: int = 3
-    # WHY 0.60 threshold: Optimal production threshold for nomic-embed-text-v1.
-    # Below 0.60 similarity the retrieved document is probably not relevant enough.
-    PINECONE_MIN_SCORE: float = 0.60
+    # WHY 0.50 threshold: Balanced threshold for nomic-embed-text-v1.
+    # Intent-based queries ("I want to buy", "suggest a pickle") score 0.45-0.58.
+    # Below 0.50 the retrieved document is genuinely irrelevant.
+    PINECONE_MIN_SCORE: float = 0.50
 
     # Database
     DATABASE_URL: str
