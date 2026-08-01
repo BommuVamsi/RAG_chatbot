@@ -47,11 +47,11 @@ async def test_retrieve_returns_results_above_threshold():
 
 @pytest.mark.asyncio
 async def test_retrieve_filters_low_scores():
-    """Documents below PINECONE_MIN_SCORE (0.75) should be excluded."""
+    """Documents below PINECONE_MIN_SCORE (0.60) should be excluded."""
     mock_result = {
         "matches": [
             make_pinecone_result(0.92, "Relevant result"),
-            make_pinecone_result(0.60, "Weakly related result"),
+            make_pinecone_result(0.55, "Weakly related result"),
             make_pinecone_result(0.45, "Irrelevant result"),
         ]
     }
@@ -64,7 +64,7 @@ async def test_retrieve_filters_low_scores():
         from app.retrieval.pinecone_store import retrieve
         results = await retrieve([0.1] * 768)
 
-    # Only the 0.92 result should pass (0.60 and 0.45 are below 0.75)
+    # Only the 0.92 result should pass (0.55 and 0.45 are below 0.60)
     assert len(results) == 1
     assert results[0]["score"] == 0.92
 
