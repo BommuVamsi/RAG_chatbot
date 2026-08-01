@@ -35,7 +35,12 @@ def embed_query(text: str) -> list[float]:
     """
     if _model is None:
         raise RuntimeError("Embedding model not loaded. Call load_model() first.")
+    
+    # Nomic AI requires 'search_query: ' prefix for query embeddings
+    clean_text = text.strip()
+    query_text = f"search_query: {clean_text}" if not clean_text.startswith("search_query:") else clean_text
+
     return _model.encode(
-        [text],
+        [query_text],
         normalize_embeddings=True  # normalizes to unit vectors (length 1). This is needed for cosine similarity to work properly and is standard practice for text embeddings.
     ).tolist()[0]
