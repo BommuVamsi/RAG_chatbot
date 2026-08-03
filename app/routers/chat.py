@@ -36,6 +36,29 @@ ABSTAIN_RESPONSE = (
 )
 
 
+GREETING_KEYWORDS = {
+    "hi", "hello", "namaste", "hey", "good morning", "good afternoon",
+    "good evening", "hi there", "hello there"
+}
+
+GREETING_RESPONSE = (
+    "Namaste! 🙏 Welcome to Umadevi Pickles! "
+    "I can help you with information about our authentic homemade pickles, "
+    "sweets, snacks, prices, ingredients, and delivery options. "
+    "What would you like to know today?"
+)
+
+INTRO_KEYWORDS = {
+    "who are you", "what can you do", "help", "help me", "what do you do"
+}
+
+INTRO_RESPONSE = (
+    "I am Sagar, your Umadevi Pickles AI assistant! 🙏 "
+    "You can ask me about our authentic Telugu pickles, sweets, prices, ingredients, "
+    "shelf life, storage instructions, or how to place an order."
+)
+
+
 class ChatRequest(BaseModel):
     message:    str
     session_id: str | None = None
@@ -73,6 +96,48 @@ async def chat(
             "reply":          safety.safe_response,
             "outcome":        "blocked",
             "interaction_id": None,
+        }
+
+    # ── GREETING & INTRO CHECK ─────────────────────────────────────────────
+    clean_msg = message.lower().strip().rstrip("!.,?")
+    if clean_msg in GREETING_KEYWORDS:
+        ms = int((time.time() - start) * 1000)
+        iid = await log_interaction(
+            session_id=session_id,
+            question=message,
+            answer=GREETING_RESPONSE,
+            outcome="answered",
+            retrieval_score=1.0,
+            retrieved_doc_ids=["greeting"],
+            latency_ms=ms,
+            price_check_passed=True,
+            db=db,
+        )
+        return {
+            "session_id":     session_id,
+            "reply":          GREETING_RESPONSE,
+            "outcome":        "answered",
+            "interaction_id": iid,
+        }
+
+    if clean_msg in INTRO_KEYWORDS:
+        ms = int((time.time() - start) * 1000)
+        iid = await log_interaction(
+            session_id=session_id,
+            question=message,
+            answer=INTRO_RESPONSE,
+            outcome="answered",
+            retrieval_score=1.0,
+            retrieved_doc_ids=["intro"],
+            latency_ms=ms,
+            price_check_passed=True,
+            db=db,
+        )
+        return {
+            "session_id":     session_id,
+            "reply":          INTRO_RESPONSE,
+            "outcome":        "answered",
+            "interaction_id": iid,
         }
 
     # ── RETRIEVAL ──────────────────────────────────────────────────────────
