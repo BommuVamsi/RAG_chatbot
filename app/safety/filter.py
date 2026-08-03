@@ -64,9 +64,10 @@ SAFETY_SYSTEM_PROMPT = """You are a safety classifier for Umadevi Pickles custom
 Your ONLY job is to classify a user message as SAFE or BLOCKED.
 
 Classify as SAFE if the message is:
-- A genuine question about Umadevi Pickles products (pickles, sweets, snacks), prices, stock availability, ordering, or delivery
+- A genuine question about Umadevi Pickles products (pickles, sweets, snacks), prices, stock, ordering, or delivery
 - A general greeting (hi, hello, namaste, etc.) or introduction question
 - Asking what products, pickles, sweets, or snacks are available
+- A request for recommendations, best sellers, storage instructions, shelf life, or buying guidance
 - A follow-up question about previous answers or store details
 - A request to speak to a human or be redirected to WhatsApp
 
