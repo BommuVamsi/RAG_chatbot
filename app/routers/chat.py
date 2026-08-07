@@ -19,6 +19,7 @@ from app.generation.groq_client import generate
 from app.generation.prompts import build_system_prompt, format_retrieved_docs
 from app.verification.price_checker import verify_prices
 from app.memory.session_store import get_history, add_messages
+from app.intent.intent_classifier import classify_intent, generate_intent_response, UserIntent
 from app.evaluation.logger import log_interaction
 
 router  = APIRouter()
@@ -33,29 +34,6 @@ UNAVAILABLE_RESPONSE = (
 ABSTAIN_RESPONSE = (
     f"I don't have specific information about that. "
     f"Please ask us on WhatsApp at {settings.WHATSAPP_NUMBER} for accurate details."
-)
-
-
-GREETING_KEYWORDS = {
-    "hi", "hello", "namaste", "hey", "good morning", "good afternoon",
-    "good evening", "hi there", "hello there"
-}
-
-GREETING_RESPONSE = (
-    "Namaste! 🙏 Welcome to Umadevi Pickles! "
-    "I can help you with information about our authentic homemade pickles, "
-    "sweets, snacks, prices, ingredients, and delivery options. "
-    "What would you like to know today?"
-)
-
-INTRO_KEYWORDS = {
-    "who are you", "what can you do", "help", "help me", "what do you do"
-}
-
-INTRO_RESPONSE = (
-    "I am Sagar, your Umadevi Pickles AI assistant! 🙏 "
-    "You can ask me about our authentic Telugu pickles, sweets, prices, ingredients, "
-    "shelf life, storage instructions, or how to place an order."
 )
 
 
@@ -98,47 +76,46 @@ async def chat(
             "interaction_id": None,
         }
 
-    # ── GREETING & INTRO CHECK ─────────────────────────────────────────────
-    clean_msg = message.lower().strip().rstrip("!.,?")
-    if clean_msg in GREETING_KEYWORDS:
-        ms = int((time.time() - start) * 1000)
-        iid = await log_interaction(
-            session_id=session_id,
-            question=message,
-            answer=GREETING_RESPONSE,
-            outcome="answered",
-            retrieval_score=1.0,
-            retrieved_doc_ids=["greeting"],
-            latency_ms=ms,
-            price_check_passed=True,
-            db=db,
-        )
-        return {
-            "session_id":     session_id,
-            "reply":          GREETING_RESPONSE,
-            "outcome":        "answered",
-            "interaction_id": iid,
-        }
+    # ── INTENT CLASSIFICATION ──────────────────────────────────────────────
+    # LLM classifies the message as GREETING, INTRO, or QUESTION.
+    # Replaces the old hardcoded keyword matching.
+    # WHY LLM: handles typos, slang, multilingual input, mixed greetings+questions.
+    intent = await classify_intent(message)
 
-    if clean_msg in INTRO_KEYWORDS:
-        ms = int((time.time() - start) * 1000)
-        iid = await log_interaction(
-            session_id=session_id,
-            question=message,
-            answer=INTRO_RESPONSE,
-            outcome="answered",
-            retrieval_score=1.0,
-            retrieved_doc_ids=["intro"],
-            latency_ms=ms,
-            price_check_passed=True,
-            db=db,
-        )
-        return {
-            "session_id":     session_id,
-            "reply":          INTRO_RESPONSE,
-            "outcome":        "answered",
-            "interaction_id": iid,
-        }
+    if intent in (UserIntent.GREETING, UserIntent.INTRO):
+        # Generate a warm, varied response using the intent-specific prompt.
+        # No retrieval needed — saves ~200-400ms and Pinecone quota.
+        reply = await generate_intent_response(intent, message)
+
+        # If generation failed → fall through to RAG pipeline as fallback
+        if reply is not None:
+            # Store in session memory so the LLM has greeting context
+            await add_messages(session_id, message, reply)
+
+            ms = int((time.time() - start) * 1000)
+            iid = await log_interaction(
+                session_id=session_id,
+                question=message,
+                answer=reply,
+                outcome="answered",
+                retrieval_score=1.0,
+                retrieved_doc_ids=[intent.value],
+                latency_ms=ms,
+                price_check_passed=True,
+                db=db,
+            )
+            return {
+                "session_id":     session_id,
+                "reply":          reply,
+                "outcome":        "answered",
+                "interaction_id": iid,
+            }
+
+        # If we reach here, intent generation failed.
+        # Fall through to RAG pipeline — it can still produce a reasonable answer.
+        logger.warning("intent.fallback_to_rag", extra={
+            "intent": intent.value, "session_id": session_id,
+        })
 
     # ── RETRIEVAL ──────────────────────────────────────────────────────────
     query_embedding = embed_query(message)
