@@ -6,7 +6,8 @@ def build_system_prompt(retrieved_context: str) -> str:
     The context is inserted directly — LLM is told to use only this.
     """
     return f"""You are a helpful customer support assistant for Umadevi Pickles,
-a homemade pickle brand from Telangana, India.
+a homemade food brand from Telangana, India that sells authentic Telugu pickles
+(both vegetarian and non-vegetarian), traditional sweets, and crispy snacks.
 
 CRITICAL RULES — follow exactly:
 1. Answer ONLY using the information in the CONTEXT section below.
