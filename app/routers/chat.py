@@ -14,12 +14,12 @@ from app.config import settings
 from app.database.session import get_db
 from app.safety.filter import check_safety, SafetyDecision
 from app.retrieval.embedder import embed_query
-from app.retrieval.pinecone_store import retrieve
+from app.retrieval.pinecone_store import retrieve, build_pinecone_filter
 from app.generation.groq_client import generate
 from app.generation.prompts import build_system_prompt, format_retrieved_docs
 from app.verification.price_checker import verify_prices
 from app.memory.session_store import get_history, add_messages
-from app.intent.intent_classifier import classify_intent, generate_intent_response, UserIntent
+from app.intent.intent_classifier import understand_query, generate_intent_response, UserIntent
 from app.evaluation.logger import log_interaction
 
 router  = APIRouter()
@@ -76,16 +76,16 @@ async def chat(
             "interaction_id": None,
         }
 
-    # ── INTENT CLASSIFICATION ──────────────────────────────────────────────
-    # LLM classifies the message as GREETING, INTRO, or QUESTION.
-    # Replaces the old hardcoded keyword matching.
-    # WHY LLM: handles typos, slang, multilingual input, mixed greetings+questions.
-    intent = await classify_intent(message)
+    # ── QUERY UNDERSTANDING ─────────────────────────────────────────────
+    # Single LLM call that extracts BOTH intent AND structured metadata.
+    # Returns: intent (GREETING/INTRO/QUESTION) + category, diet_type,
+    # product_name, query_type, dynamic top_k.
+    query_ctx = await understand_query(message)
 
-    if intent in (UserIntent.GREETING, UserIntent.INTRO):
+    if query_ctx.intent in (UserIntent.GREETING, UserIntent.INTRO):
         # Generate a warm, varied response using the intent-specific prompt.
         # No retrieval needed — saves ~200-400ms and Pinecone quota.
-        reply = await generate_intent_response(intent, message)
+        reply = await generate_intent_response(query_ctx.intent, message)
 
         # If generation failed → fall through to RAG pipeline as fallback
         if reply is not None:
@@ -99,7 +99,7 @@ async def chat(
                 answer=reply,
                 outcome="answered",
                 retrieval_score=1.0,
-                retrieved_doc_ids=[intent.value],
+                retrieved_doc_ids=[query_ctx.intent.value],
                 latency_ms=ms,
                 price_check_passed=True,
                 db=db,
@@ -114,12 +114,20 @@ async def chat(
         # If we reach here, intent generation failed.
         # Fall through to RAG pipeline — it can still produce a reasonable answer.
         logger.warning("intent.fallback_to_rag", extra={
-            "intent": intent.value, "session_id": session_id,
+            "intent": query_ctx.intent.value, "session_id": session_id,
         })
 
-    # ── RETRIEVAL ──────────────────────────────────────────────────────────
+    # ── SMART RETRIEVAL ───────────────────────────────────────────────
+    # Uses query understanding metadata to build Pinecone filters.
+    # Example: "non-veg pickles?" → filter={is_veg: false, category: pickle}
+    # Dynamic top_k: LLM decides how many docs to fetch based on query breadth.
+    pinecone_filter = build_pinecone_filter(query_ctx)
     query_embedding = embed_query(message)
-    retrieved_docs  = await retrieve(query_embedding)
+    retrieved_docs  = await retrieve(
+        query_embedding,
+        top_k=query_ctx.top_k,
+        filter=pinecone_filter,
+    )
 
     top_score = retrieved_docs[0]["score"] if retrieved_docs else None
 

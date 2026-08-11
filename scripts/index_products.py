@@ -1,5 +1,10 @@
-# PURPOSE: Read all active products from Neon DB → convert to text chunks
-#          → generate embeddings → upsert into Pinecone
+# PURPOSE: Generic indexing pipeline for Umadevi Pickles knowledge base.
+#          Discovers all document builders → collects documents → embeds → upserts to Pinecone.
+#
+# ARCHITECTURE:
+#   This pipeline knows NOTHING about specific document types.
+#   Each document source is a builder plugin in scripts/builders/.
+#   Adding a new document type = add one new builder file. Zero changes here.
 #
 # WHEN TO RUN:
 #   1. First time setup (populates Pinecone from scratch)
@@ -31,11 +36,14 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from pinecone import Pinecone, ServerlessSpec
 from sentence_transformers import SentenceTransformer
-from sqlalchemy import select, text
+from sqlalchemy import select
 
 from app.config import settings
 from app.database.session import AsyncSessionLocal
 from app.database.models import Product, ProductVariant
+
+from scripts.builders import get_all_builders
+from scripts.builders.base import BuildContext
 
 # ── Constants ──────────────────────────────────────────────────────────────
 
@@ -43,6 +51,8 @@ HASH_FILE       = "data/.index_hashes.json"   # tracks which docs are indexed
 BATCH_SIZE      = 32                           # embed this many texts at once
 UPSERT_BATCH    = 100                          # Pinecone max upsert batch size
 FORCE_REINDEX   = os.environ.get("FORCE_REINDEX", "false").lower() == "true"
+PROJECT_ROOT    = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DATA_DIR        = os.path.join(PROJECT_ROOT, "data")
 
 # ── Helpers ────────────────────────────────────────────────────────────────
 
@@ -73,174 +83,17 @@ def save_hashes(hashes: dict[str, str]) -> None:
         json.dump(hashes, f, indent=2)
 
 
-# ── Document builders ──────────────────────────────────────────────────────
+# ── Build context from DB ─────────────────────────────────────────────────
 
-def build_variant_doc(product: Product, variant: ProductVariant) -> dict:
+async def create_build_context() -> BuildContext:
     """
-    One document per product variant (each weight/price combo).
-    WHY per variant: If user asks "is mango pickle 500g in stock?",
-    we want to retrieve the specific 500g document, not the full product.
-    Granular chunks = more precise retrieval.
-    """
-    stock_text = "in stock" if variant.in_stock else "OUT OF STOCK — not available"
-
-    text_content = (
-        f"Product: {product.name}\n"
-        f"Tagline: {product.tagline or ''}\n"
-        f"Category: {product.category}\n"
-        f"Type: {'Vegetarian' if product.is_veg else 'Non-Vegetarian'}\n"
-        f"Size: {variant.weight_grams}g\n"
-        f"Price: Rs.{variant.price}\n"
-        f"Availability: {stock_text}\n"
-        f"Description: {product.description or ''}\n"
-        f"Ingredients: {product.ingredients or ''}\n"
-        f"Shelf life: {product.shelf_life or ''}\n"
-        f"Storage: {product.storage or ''}"
-    ).strip()
-
-    return {
-        "id":       f"product_{product.id}_{variant.weight_grams}g",
-        "text":     text_content,
-        "metadata": {
-            "type":         "product_variant",
-            "product_id":   product.id,
-            "product_name": product.name,
-            "category":     product.category or "",
-            "is_veg":       product.is_veg,
-            "weight_grams": variant.weight_grams,
-            "price":        float(variant.price),
-            "in_stock":     variant.in_stock,
-        },
-    }
-
-
-def build_overview_doc(product: Product, variants: list[ProductVariant]) -> dict:
-    """
-    One overview document per product (all variants summarised).
-    WHY: Some questions ("what sizes does mango pickle come in?") need
-    a view across all variants, not just one.
-    """
-    all_variants = ", ".join(
-        f"{v.weight_grams}g at Rs.{v.price} "
-        f"({'in stock' if v.in_stock else 'OUT OF STOCK'})"
-        for v in sorted(variants, key=lambda v: v.weight_grams)
-    )
-
-    text_content = (
-        f"Product overview: {product.name}\n"
-        f"Tagline: {product.tagline or ''}\n"
-        f"Category: {product.category}\n"
-        f"Type: {'Vegetarian' if product.is_veg else 'Non-Vegetarian'}\n"
-        f"Available sizes: {all_variants}\n"
-        f"Description: {product.description or ''}"
-    ).strip()
-
-    return {
-        "id":       f"overview_{product.id}",
-        "text":     text_content,
-        "metadata": {
-            "type":         "product_overview",
-            "product_id":   product.id,
-            "product_name": product.name,
-            "category":     product.category or "",
-            "is_veg":       product.is_veg,
-        },
-    }
-
-
-def build_faq_docs() -> list[dict]:
-    """
-    Load FAQs from data/faqs.json.
-    Falls back to empty list if file does not exist.
-    """
-    faq_file = os.path.join(
-        os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-        "data", "faqs.json"
-    )
-    if not os.path.exists(faq_file):
-        print("  data/faqs.json not found — skipping FAQs")
-        return []
-
-    with open(faq_file) as f:
-        faqs = json.load(f)
-
-    docs = []
-    for i, faq in enumerate(faqs):
-        text_content = f"Question: {faq['question']}\nAnswer: {faq['answer']}"
-        docs.append({
-            "id":       f"faq_{i}",
-            "text":     text_content,
-            "metadata": {"type": "faq"},
-        })
-    return docs
-
-
-def build_policy_docs() -> list[dict]:
-    """
-    Load policies from data/policies.json.
-    Falls back to empty list if file does not exist.
-    """
-    policy_file = os.path.join(
-        os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-        "data", "policies.json"
-    )
-    if not os.path.exists(policy_file):
-        print("  data/policies.json not found — skipping policies")
-        return []
-
-    with open(policy_file) as f:
-        policies = json.load(f)
-
-    docs = []
-    for i, policy in enumerate(policies):
-        text_content = f"Topic: {policy['topic']}\n{policy['content']}"
-        docs.append({
-            "id":       f"policy_{i}",
-            "text":     text_content,
-            "metadata": {"type": "policy", "topic": policy.get("topic", "")},
-        })
-    return docs
-
-
-def build_about_docs() -> list[dict]:
-    """
-    Load brand story, process, and core values from data/about.json.
-    Falls back to empty list if file does not exist.
-    """
-    about_file = os.path.join(
-        os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-        "data", "about.json"
-    )
-    if not os.path.exists(about_file):
-        print("  data/about.json not found — skipping about section")
-        return []
-
-    with open(about_file) as f:
-        items = json.load(f)
-
-    docs = []
-    for i, item in enumerate(items):
-        text_content = f"Topic: {item['topic']}\n{item['content']}"
-        docs.append({
-            "id":       f"about_{i}",
-            "text":     text_content,
-            "metadata": {"type": "about", "topic": item.get("topic", "")},
-        })
-    return docs
-
-
-# ── Database fetch ─────────────────────────────────────────────────────────
-
-async def fetch_all_documents() -> list[dict]:
-    """
-    Read all active products and their variants from Neon.
-    Returns list of document dicts ready for embedding.
+    Fetch all products and variants from the DB once.
+    This shared context is passed to all builders so they don't
+    duplicate DB queries.
     """
     print("Fetching products from Neon database...")
-    documents = []
 
     async with AsyncSessionLocal() as db:
-        # Fetch all active products with their variants
         result = await db.execute(
             select(Product)
             .where(Product.is_active == True)
@@ -251,37 +104,51 @@ async def fetch_all_documents() -> list[dict]:
         if not products:
             print("  WARNING: No active products found in database.")
             print("  Make sure you have run the seed script first.")
-            return []
+            return BuildContext(data_dir=DATA_DIR)
 
+        # Fetch variants for each product
+        product_variants_map = {}
         for product in products:
-            # Fetch variants for this product
             variant_result = await db.execute(
                 select(ProductVariant)
                 .where(ProductVariant.product_id == product.id)
                 .order_by(ProductVariant.weight_grams)
             )
             variants = variant_result.scalars().all()
+            if variants:
+                product_variants_map[product.id] = list(variants)
 
-            if not variants:
-                print(f"  WARNING: Product '{product.name}' has no variants — skipping")
-                continue
+        print(f"  Found {len(products)} products with {len(product_variants_map)} variant groups")
 
-            # One doc per variant
-            for variant in variants:
-                documents.append(build_variant_doc(product, variant))
+    return BuildContext(
+        products=products,
+        product_variants_map=product_variants_map,
+        data_dir=DATA_DIR,
+    )
 
-            # One overview doc per product
-            documents.append(build_overview_doc(product, list(variants)))
 
-        print(f"  Found {len(products)} products -> built {len(documents)} product documents")
+# ── Document collection (plugin-based) ────────────────────────────────────
 
-    # Add FAQs, policies, and About/Brand story (from JSON files)
-    faq_docs    = build_faq_docs()
-    policy_docs = build_policy_docs()
-    about_docs  = build_about_docs()
-    print(f"  FAQs: {len(faq_docs)} | Policies: {len(policy_docs)} | About/Story: {len(about_docs)}")
+async def fetch_all_documents() -> list[dict]:
+    """
+    Run all registered builders and collect documents.
 
-    return documents + faq_docs + policy_docs + about_docs
+    This function knows NOTHING about specific document types.
+    It discovers builders via get_all_builders() and runs each one.
+    """
+    context = await create_build_context()
+    builders = get_all_builders()
+
+    print(f"\nRunning {len(builders)} builders:")
+    all_docs = []
+
+    for builder in builders:
+        docs = await builder.build(context)
+        print(f"  {builder.name}: {len(docs)} documents")
+        all_docs.extend(docs)
+
+    print(f"\nTotal documents: {len(all_docs)}")
+    return all_docs
 
 
 # ── Pinecone setup ─────────────────────────────────────────────────────────
@@ -321,14 +188,14 @@ def ensure_index_exists(pc: Pinecone) -> None:
         time.sleep(2)
 
 
-# -- Main indexing function -------------------------------------------------
+# ── Main indexing function ─────────────────────────────────────────────────
 
 async def index_all() -> None:
     start_time = time.time()
 
     print("\n-- Umadevi Pickles: Pinecone Indexer --------------------------\n")
 
-    # Step 1: Load all documents from DB + JSON files
+    # Step 1: Load all documents via plugin builders
     all_docs = await fetch_all_documents()
 
     if not all_docs:
