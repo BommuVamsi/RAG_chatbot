@@ -13,7 +13,6 @@ from slowapi.util import get_remote_address
 from app.config import settings
 from app.database.session import get_db
 from app.safety.filter import check_safety, SafetyDecision
-from app.retrieval.embedder import embed_query
 from app.retrieval.pinecone_store import retrieve, build_pinecone_filter
 from app.generation.groq_client import generate
 from app.generation.prompts import build_system_prompt, format_retrieved_docs
