@@ -8,7 +8,6 @@ from slowapi.errors import RateLimitExceeded
 from slowapi.util import get_remote_address
 
 from app.config import settings
-from app.retrieval.embedder import load_model
 from app.routers import chat, feedback, admin, health
 
 logging.basicConfig(
@@ -20,7 +19,6 @@ logger = logging.getLogger(__name__)
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     logger.info({"event": "startup", "env": settings.ENVIRONMENT})
-    load_model()       # loads embedding model — blocks until ready
     logger.info({"event": "ready"})
     yield
     logger.info({"event": "shutdown"})
