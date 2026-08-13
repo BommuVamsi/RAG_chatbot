@@ -49,10 +49,6 @@ class Settings(BaseSettings):
     ENVIRONMENT: Literal["development", "production"] = "development"
     WHATSAPP_NUMBER: str = "+91XXXXXXXXXX"
 
-    # Embeddings
-    EMBEDDING_MODEL: str = "nomic-ai/nomic-embed-text-v1"
-    EMBEDDING_DIMENSION: int = 768
-
     model_config = {"env_file": ".env", "case_sensitive": True}
 
 settings = Settings()
