@@ -3,7 +3,6 @@
 import time
 import logging
 from fastapi import APIRouter
-from app.retrieval.embedder import is_model_loaded
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
