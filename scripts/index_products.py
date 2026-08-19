@@ -1,5 +1,5 @@
 # PURPOSE: Generic indexing pipeline for Umadevi Pickles knowledge base.
-#          Discovers all document builders → collects documents → embeds → upserts to Pinecone.
+#          Discovers all document builders → collects documents → embeds via Pinecone cloud → upserts.
 #
 # ARCHITECTURE:
 #   This pipeline knows NOTHING about specific document types.
@@ -156,7 +156,7 @@ def ensure_index_exists(pc: Pinecone) -> None:
     """
     Create the Pinecone index if it does not already exist.
     Uses Serverless spec (free tier, auto-scales).
-    Dimension 768 matches nomic-embed-text-v1 output size.
+    Dimension 768 matches llama-text-embed-v2 with dimension=768 parameter.
     Metric cosine = best for semantic similarity on normalized embeddings.
     """
     existing = [idx.name for idx in pc.list_indexes()]
@@ -168,7 +168,7 @@ def ensure_index_exists(pc: Pinecone) -> None:
     print(f"  Creating index '{settings.PINECONE_INDEX_NAME}'...")
     pc.create_index(
         name=settings.PINECONE_INDEX_NAME,
-        dimension=768,          # nomic-embed-text-v1 produces 768-dim vectors
+        dimension=768,          # llama-text-embed-v2 with dimension=768 parameter
         metric="cosine",        # cosine similarity on normalized vectors
         spec=ServerlessSpec(
             cloud="aws",
@@ -225,36 +225,28 @@ async def index_all() -> None:
         save_hashes(new_hashes)
         return
 
-    # Step 3: Load embedding model
-    print(f"\nLoading embedding model: {settings.EMBEDDING_MODEL}")
-    print("(First run downloads ~270MB — subsequent runs use cache)")
-    model = SentenceTransformer(settings.EMBEDDING_MODEL, trust_remote_code=True)
-    print("Model ready.")
+    # Step 3: Generate embeddings via Pinecone cloud
+    # No local model to download — Pinecone's servers handle it.
+    # Uses llama-text-embed-v2 with input_type="passage" for documents.
+    from app.retrieval.embedder import embed_documents
 
-    # Step 4: Generate embeddings in batches
-    print(f"\nGenerating embeddings for {len(docs_to_index)} documents...")
+    print(f"\nGenerating embeddings via Pinecone cloud ({settings.PINECONE_EMBED_MODEL})...")
     texts      = [doc["text"] for doc in docs_to_index]
     embeddings = []
 
     for i in range(0, len(texts), BATCH_SIZE):
-        batch  = texts[i : i + BATCH_SIZE]
-        # Nomic AI requires 'search_document: ' prefix for document embeddings
-        prefixed_batch = [f"search_document: {t}" if not t.startswith("search_document:") else t for t in batch]
-        batch_embeddings = model.encode(
-            prefixed_batch,
-            normalize_embeddings=True,  # normalize so cosine similarity is in [0,1]
-            show_progress_bar=False,
-        ).tolist()
+        batch = texts[i : i + BATCH_SIZE]
+        batch_embeddings = embed_documents(batch)
         embeddings.extend(batch_embeddings)
         print(f"  Embedded {min(i + BATCH_SIZE, len(texts))}/{len(texts)}")
 
-    # Step 5: Connect to Pinecone and ensure index exists
+    # Step 4: Connect to Pinecone and ensure index exists
     print(f"\nConnecting to Pinecone...")
     pc = Pinecone(api_key=settings.PINECONE_API_KEY)
     ensure_index_exists(pc)
     index = pc.Index(settings.PINECONE_INDEX_NAME)
 
-    # Step 6: Upsert vectors to Pinecone in batches
+    # Step 5: Upsert vectors to Pinecone in batches
     print(f"\nUploading {len(docs_to_index)} vectors to Pinecone...")
     vectors = [
         {
@@ -275,10 +267,10 @@ async def index_all() -> None:
         index.upsert(vectors=batch)
         print(f"  Upserted {min(i + UPSERT_BATCH, len(vectors))}/{len(vectors)}")
 
-    # Step 7: Save new hashes
+    # Step 6: Save new hashes
     save_hashes(new_hashes)
 
-    # Step 8: Verify
+    # Step 7: Verify
     stats = index.describe_index_stats()
     total_vectors = stats.get("total_vector_count", 0)
 
