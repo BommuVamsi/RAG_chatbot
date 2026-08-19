@@ -56,10 +56,18 @@ async def health():
     except Exception as e:
         checks["redis"] = {"status": "error", "error": str(e)}
 
-    # Embedding model
-    checks["embedder"] = {
-        "status": "ok" if is_model_loaded() else "not_loaded"
-    }
+    # Cloud Embedder (Pinecone Inference API)
+    try:
+        from app.retrieval.embedder import is_embedder_healthy
+        start = time.time()
+        healthy = is_embedder_healthy()
+        checks["embedder"] = {
+            "status": "ok" if healthy else "error",
+            "type": "pinecone_inference",
+            "ms": int((time.time()-start)*1000),
+        }
+    except Exception as e:
+        checks["embedder"] = {"status": "error", "error": str(e)}
 
     overall = all(v.get("status") == "ok" for v in checks.values())
     return {
