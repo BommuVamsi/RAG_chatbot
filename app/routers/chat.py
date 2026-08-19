@@ -14,6 +14,7 @@ from app.config import settings
 from app.database.session import get_db
 from app.safety.filter import check_safety, SafetyDecision
 from app.retrieval.pinecone_store import retrieve, build_pinecone_filter
+from app.retrieval.embedder import embed_query
 from app.generation.groq_client import generate
 from app.generation.prompts import build_system_prompt, format_retrieved_docs
 from app.verification.price_checker import verify_prices
