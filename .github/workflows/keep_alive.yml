@@ -1,0 +1,21 @@
+name: Keep Render Warm
+
+on:
+  schedule:
+    # Ping every 14 minutes — keeps service awake 24/7
+    - cron: '*/14 * * * *'
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping health endpoint
+        run: |
+          response=$(curl -s -o /dev/null -w "%{http_code}" \
+            https://umadevi-pickles-rag.onrender.com/health/live)
+          echo "Health check response: $response"
+          if [ "$response" = "200" ]; then
+            echo "✅ Service is awake"
+          else
+            echo "⚠️ Service returned $response"
+          fi
