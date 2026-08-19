@@ -21,10 +21,13 @@ class Settings(BaseSettings):
     PINECONE_API_KEY: str
     PINECONE_INDEX_NAME: str = "umadevi-pickles"
     PINECONE_TOP_K: int = 3
-    # WHY 0.35 threshold: nomic-embed-text-v1 cosine similarities are lower
-    # than you might expect. Relevant matches score 0.40-0.55, not 0.80+.
-    # 0.35 filters true garbage while allowing relevant docs through.
-    # Tested with real queries: "what products do you sell?" → 0.476 (catalog_full).
+    # Cloud embedding model — runs on Pinecone's servers via pc.inference.embed()
+    # No local model download needed. Uses 768-dim to match existing index.
+    PINECONE_EMBED_MODEL: str = "llama-text-embed-v2"
+    # WHY 0.35 threshold: cosine similarities from llama-text-embed-v2 are
+    # typically in the 0.40-0.60 range for relevant matches. 0.35 filters
+    # true garbage while allowing relevant docs through.
+    # You may need to tune this after re-indexing with the new model.
     PINECONE_MIN_SCORE: float = 0.35
 
     # Database
