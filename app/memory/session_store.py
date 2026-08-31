@@ -1,4 +1,3 @@
-# Redis-backed conversation memory.
 # If Redis is unavailable → operate stateless (no memory).
 # WHY stateless fallback instead of in-memory dict:
 #   In-memory dict gives DIFFERENT history to different server instances.
