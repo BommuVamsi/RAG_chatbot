@@ -1,10 +1,8 @@
 # Queries Pinecone for relevant documents.
-#
 # SMART RETRIEVAL:
 #   Uses metadata filters from query understanding to narrow results.
 #   For example: category="pickle" + diet_type="non_veg" → only non-veg pickle docs.
 #   Falls back to unfiltered search if no filters are provided.
-#
 # CRITICAL DESIGN DECISION:
 #   If similarity < PINECONE_MIN_SCORE → return [] (no results)
 #   The caller (pipeline) MUST treat [] as "abstain" not "hallucinate"

@@ -1,10 +1,8 @@
-# Cloud embedding via Pinecone Inference API.
-#
+# Cloud embedding via Pinecone Inference API
 # WHY CLOUD INSTEAD OF LOCAL:
 #   Local embedding (SentenceTransformer) needs ~2GB of PyTorch + model download.
 #   Pinecone Inference does the same thing via one HTTP call — no local GPU/CPU needed.
 #   Same Pinecone API key you already have handles both vector DB and embeddings.
-#
 # TWO FUNCTIONS, TWO INPUT TYPES:
 #   embed_query()     → input_type="query"   → optimized for search queries
 #   embed_documents() → input_type="passage"  → optimized for document indexing
