@@ -2,7 +2,7 @@ name: Keep Render Warm
 
 on:
   schedule:
-    # Ping every 14 minutes — keeps service awake 24/7
+    # Ping every 14 minutes — to keep service awake
     - cron: '*/14 * * * *'
 
 jobs:
