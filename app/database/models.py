@@ -1,5 +1,5 @@
 # SQLAlchemy ORM models. Each class maps to one database table.
-# WHY ORM: Prevents SQL injection. Readable code. Auto-generates queries.
+# ORM Prevents SQL injection. Readable code. Auto-generates queries.
 
 from sqlalchemy import String, Boolean, Integer, Numeric, Text, ARRAY, ForeignKey, UniqueConstraint
 from sqlalchemy import DateTime, func
