@@ -6,7 +6,7 @@ annotated-doc==0.0.5
     # via fastapi
 annotated-types==0.8.0
     # via pydantic
-anyio==4.14.2
+anyio==4.15.1
     # via
     #   groq
     #   httpx
@@ -158,7 +158,7 @@ typing-inspection==0.4.3
     #   pydantic-settings
 upstash-redis==1.7.0
     # via rag-chatbot (pyproject.toml)
-urllib3==2.7.0
+urllib3==2.8.0
     # via requests
 uuid-utils==0.17.0
     # via langsmith
